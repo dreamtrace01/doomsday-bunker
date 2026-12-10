@@ -162,6 +162,14 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
  .case.wide .bscene svg{max-height:calc(100dvh - 128px)}}
 @media(min-width:1000px) and (orientation:landscape) and (min-height:700px){.gw .joy{width:170px;height:170px}}
 @media(min-width:1000px) and (orientation:landscape) and (max-height:700px){.gw .game{width:min(100%,calc((100dvh - 140px)*1.5))}.case.wide .bscene svg{max-height:calc(100dvh - 136px)}}
+
+/* 휴대폰: 한 화면에 들어오게 촘촘하게 */
+@media(max-width:600px){.case{padding:6px 6px 6px}.top{padding:0 2px 6px;font-size:14px}.mus{min-height:34px;padding:4px 10px;font-size:14px}
+ .stat{gap:6px}.note{font-size:20px;padding:3px 10px}.note small{display:none}.hpw{flex:1 1 90px;order:1}.stat>.chip.low{order:1;font-size:15px;padding:1px 8px}.res{order:2}
+ .res{flex:1 1 100%;gap:5px}.res .chip{flex:1;justify-content:center;font-size:15px;padding:1px 6px}
+ .hint{font-size:14px;padding:5px 9px;margin-top:6px;line-height:1.4}.bscene{margin-top:6px}.haz{margin-top:6px;height:8px}
+ .bl-bot .panel{margin-top:8px}
+ .scr{min-height:0}.bscene{display:flex;justify-content:center}.bscene svg{width:auto;max-width:100%;max-height:max(230px,calc(100dvh - 330px))}}
 </style>
 
 <script>
@@ -310,11 +318,11 @@ function cPerson(c,k,x,y,s,ph,run){const f=FAM[k],u=s*f.h,sw=run?Math.sin(ph)*6:
 
 const ORDER=['bed','cctv','multi','plan','hosp','farm','gen','vault','arms','shel'],WIDE={multi:2,shel:2},JOBROOM=['gen','farm','hosp','cctv'];
 function lay(C){const RW=138,RH=100,GP=6,X0=132,Y0=98,pos={};let col=0,row=0;
- ORDER.forEach(k=>{const n=WIDE[k]||1;if(col+n>C){col=0;row++}pos[k]={x:X0+col*(RW+GP),y:Y0+row*(RH+GP),w:n*RW+(n-1)*GP,h:RH};col+=n});
- return{pos,VW:X0+C*(RW+GP)+8,VH:Y0+(row+1)*(RH+GP)+22,bot:Y0+(row+1)*(RH+GP)-GP}}
+ (C===3?['bed','cctv','plan','multi','hosp','farm','gen','vault','arms','shel']:ORDER).forEach(k=>{const n=WIDE[k]||1;if(col+n>C){col=0;row++}pos[k]={x:X0+col*(RW+GP),y:Y0+row*(RH+GP),w:n*RW+(n-1)*GP,h:RH};col+=n});
+ return{pos,VW:X0+C*(RW+GP)+8,VH:Y0+(row+1)*(RH+GP)+(C===3?30:22),bot:Y0+(row+1)*(RH+GP)-GP}}
 const tw=(s,fs)=>[...String(s)].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?.93:ch===' '?.3:.58),0)*fs;
-const lbl=(x,y,s,fs,fill,maxw,anchor)=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${fill}" text-anchor="${anchor||'start'}"${tw(s,fs)>maxw?` textLength="${maxw}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(s)}</text>`;
-const plate=(s,maxw)=>{const w=Math.min(maxw,tw(s,12)+14);return `<rect x="4" y="4" width="${w.toFixed(0)}" height="19" rx="7" fill="#15130fcc"/>${lbl(11,18,s,12,'#fff',w-14)}`};
+let K=1;const lbl=(x,y,s,fs0,fill,maxw,anchor)=>{const fs=+(fs0*K).toFixed(1);return `<text x="${x}" y="${y}" font-size="${fs}" fill="${fill}" text-anchor="${anchor||'start'}"${tw(s,fs)>maxw?` textLength="${maxw}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(s)}</text>`};
+const plate=(s,maxw)=>{const w=Math.min(maxw,tw(s,12*K)+14);return `<rect x="4" y="4" width="${w.toFixed(0)}" height="${(19*K).toFixed(0)}" rx="7" fill="#15130fcc"/>${lbl(11,4+14*K,s,12,'#fff',w-14)}`};
 const O='stroke="#222" stroke-width="2"';
 /* 방마다 이름에 맞는 그림. w는 방의 폭(넓은 방은 282) */
 const ART={
@@ -361,7 +369,7 @@ shel:w=>`<rect width="${w}" height="100" fill="#585d64"/><rect y="86" width="${w
  ${w>200?`<rect x="140" y="60" width="22" height="26" rx="4" fill="#3b9bd6" ${O}/><rect x="166" y="60" width="22" height="26" rx="4" fill="#3b9bd6" ${O}/><path d="M140 68h22M166 68h22" stroke="#222" stroke-width="1.5"/><rect x="200" y="64" width="26" height="22" fill="#c98a4a" ${O}/><rect x="230" y="58" width="30" height="28" fill="#c98a4a" ${O}/><path d="M245 64v14M238 71h14" stroke="#d23b3b" stroke-width="4"/><path d="M214 38v8" stroke="#222" stroke-width="2"/><path d="M207 46h14l-2 12h-10z" fill="#ffd84d" ${O}/>`:''}`
 };
 let SC_C=0;
-function scene(rec,ent){const C=innerWidth<560?2:4,{pos,VW,VH,bot}=lay(C),GY=86,lv=LV[lvl()],nt=S.ns;SC_C=C;
+function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,bot}=lay(C),GY=86,lv=LV[lvl()],nt=S.ns;SC_C=C;
  const sel=k=>SEL===k?'sel':'',aria=(r,hv)=>esc(`${r.n}, ${S.dmg[r.k]?T.broken:hv?T.built:T.cost(r.c)}`);
  /* 지상 */
  let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt?'#141a33':lv.sky[0]}"/><stop offset="1" stop-color="${nt?'#3a3f66':lv.sky[1]}"/></linearGradient>
@@ -401,9 +409,9 @@ function scene(rec,ent){const C=innerWidth<560?2:4,{pos,VW,VH,bot}=lay(C),GY=86,
    if(brk){const t=`${T.broken} · ${T.fixShort(Math.ceil(r.c/2))}`;s+=`<rect x="${p.w/2-56}" y="40" width="112" height="22" rx="10" fill="#d23b3b" stroke="#222" stroke-width="2"/>${lbl(p.w/2,55.5,t,12.5,'#fff',100,'middle')}`}
    else if(off)s+=`<rect x="${p.w/2-46}" y="40" width="92" height="22" rx="10" fill="#222"/>${lbl(p.w/2,55.5,T.noPow,12.5,'#ffd84d',80,'middle')}`}
   else{const col=can?'#9dff8a':'#e9dcc0';s+=`<rect class="fr" width="${p.w}" height="100" rx="8" fill="#0000002e" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 7"/>
-   ${r.i.replace('<svg ',`<svg x="${p.w/2-17}" y="14" width="34" height="34" color="${col}" `)}${lbl(p.w/2,65,r.n,14,can?'#d8ffd0':'#f3e9d2',p.w-14,'middle')}
-   <rect x="${p.w/2-36}" y="73" width="72" height="19" rx="9" fill="${can?'#2f8f47':'#00000066'}"/>${lbl(p.w/2,86.5,T.cost(r.c),12,'#fff',62,'middle')}
-   ${isRec?`<rect x="${p.w-52}" y="5" width="47" height="18" rx="9" fill="#d23b3b"/>${lbl(p.w-28.5,18,T.rec,11.5,'#fff',39,'middle')}`:''}`}
+   ${r.i.replace('<svg ',`<svg x="${p.w/2-(K>1?14:17)}" y="${K>1?8:14}" width="${K>1?28:34}" height="${K>1?28:34}" color="${col}" `)}${lbl(p.w/2,K>1?58:65,r.n,14,can?'#d8ffd0':'#f3e9d2',p.w-12,'middle')}
+   <rect x="${p.w/2-(K>1?48:36)}" y="${K>1?66:73}" width="${K>1?96:72}" height="${K>1?27:19}" rx="${K>1?12:9}" fill="${can?'#2f8f47':'#00000066'}"/>${lbl(p.w/2,K>1?85.5:86.5,T.cost(r.c),12,'#fff',K>1?86:62,'middle')}
+   ${isRec?`<rect x="${p.w-(K>1?62:52)}" y="4" width="${K>1?58:47}" height="${(18*K).toFixed(0)}" rx="9" fill="#d23b3b"/>${lbl(p.w-(K>1?33:28.5),4+13.5*K,T.rec,11.5,'#fff',K>1?50:39,'middle')}`:''}`}
   s+='</g>'});
  /* 사람들: 가족 셋은 침실, 생존자는 맡은 일의 방 */
  const b=pos.bed,fam=[['kid',b.x+80],['mom',b.x+101],['dad',b.x+123]],fy=b.y+96;
@@ -413,9 +421,9 @@ function scene(rec,ent){const C=innerWidth<560?2:4,{pos,VW,VH,bot}=lay(C),GY=86,
  const used={};S.people.slice(3).forEach((p,i)=>{const ji=JOBS.findIndex(j=>j[0]===p.j),k=[JOBROOM[ji],'multi','shel','plan','bed'].find(k=>k&&S.rooms[k]&&!S.dmg[k])||'bed',n=used[k]=(used[k]||0)+1,q=pos[k];
   s+=person('s'+i%3,q.x+(k==='bed'?52-n*17:q.w-12-n*19),q.y+96,.74,nt?'':'bob')});
  if(nt)s+=`<text x="${b.x+70}" y="${b.y+50}" font-size="15" fill="#3b6fb5" class="bob">z z Z</text>`;
- s+=`<rect x="14" y="${VH-23}" width="${Math.min(VW-28,tw(T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12)+16).toFixed(0)}" height="18" rx="6" fill="#fdfdf8"/>${lbl(22,VH-10,T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12,'#d23b3b',VW-44)}`;
+ s+=`<rect x="14" y="${VH-5-18*K}" width="${Math.min(VW-28,tw(T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12*K)+16).toFixed(0)}" height="${(18*K).toFixed(0)}" rx="6" fill="#fdfdf8"/>${lbl(22,VH-9,T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12,'#d23b3b',VW-44)}`;
  return `<svg viewBox="0 0 ${VW} ${VH}" role="group" aria-label="${esc(T.sceneAria)}">${s}</svg>`}
-addEventListener('resize',()=>{if($('.bscene')&&(innerWidth<560?2:4)!==SC_C)base()});
+addEventListener('resize',()=>{if($('.bscene')&&(innerWidth<560?3:4)!==SC_C)base()});
 
 /* ---------- 오프닝 영상: 핵폭발과 벙커 대피 ---------- */
 function siren(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(420,t);o.frequency.linearRampToValueAtTime(860,t+.9);o.frequency.linearRampToValueAtTime(420,t+1.8);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.04,t+.15);g.gain.linearRampToValueAtTime(.0001,t+1.8);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1.85)}catch(e){}}
