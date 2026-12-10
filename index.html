@@ -151,6 +151,17 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
 .res{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
 .res .chip{white-space:nowrap}
 @media(min-width:1000px) and (orientation:landscape){.case.wide .stat{row-gap:6px}.case.wide .res .chip{padding:2px 8px;font-size:16px}}
+
+/* PC·가로 태블릿: 창을 가득 채운다 */
+@media(min-width:1000px) and (orientation:landscape){body{padding:10px;place-items:stretch}
+ .case,.case.wide,.case.play{width:100%;min-height:calc(100dvh - 20px);display:flex;flex-direction:column}
+ .case>.scr{flex:1;min-height:0}
+ .case:not(.wide):not(.play)>.scr{display:flex;flex-direction:column;justify-content:safe center}
+ .gw{grid-template-columns:clamp(150px,12vw,220px) minmax(0,1fr) clamp(150px,12vw,220px)}.gw.nj{grid-template-columns:minmax(0,1fr) clamp(150px,12vw,220px)}
+ .gw .game{width:min(100%,calc((100dvh - 172px)*1.5))}
+ .case.wide .bscene svg{max-height:calc(100dvh - 128px)}}
+@media(min-width:1000px) and (orientation:landscape) and (min-height:700px){.gw .joy{width:170px;height:170px}}
+@media(min-width:1000px) and (orientation:landscape) and (max-height:700px){.gw .game{width:min(100%,calc((100dvh - 140px)*1.5))}.case.wide .bscene svg{max-height:calc(100dvh - 136px)}}
 </style>
 
 <script>
