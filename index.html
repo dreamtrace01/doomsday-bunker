@@ -169,7 +169,7 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
  .res{flex:1 1 100%;gap:5px}.res .chip{flex:1;justify-content:center;font-size:15px;padding:1px 6px}
  .hint{font-size:14px;padding:5px 9px;margin-top:6px;line-height:1.4}.bscene{margin-top:6px}.haz{margin-top:6px;height:8px}
  .bl-bot .panel{margin-top:8px}
- .scr{min-height:0}.bscene svg{width:100%;height:auto;max-height:max(230px,calc(100vh - 330px))}}
+ .scr{min-height:0}.bscene{width:min(100%,calc(max(230px,100vh - 330px)*var(--ar,1.3)));margin-left:auto;margin-right:auto}}
 </style>
 
 <script>
@@ -368,7 +368,7 @@ shel:w=>`<rect width="${w}" height="100" fill="#585d64"/><rect y="86" width="${w
  <path d="M64 86V40M112 86V40" stroke="#222" stroke-width="3"/><rect x="64" y="50" width="48" height="8" fill="#7fae6a" ${O}/><rect x="64" y="72" width="48" height="8" fill="#e0a81e" ${O}/><rect x="66" y="45" width="12" height="6" rx="3" fill="#fff" ${O}/><rect x="66" y="67" width="12" height="6" rx="3" fill="#fff" ${O}/>
  ${w>200?`<rect x="140" y="60" width="22" height="26" rx="4" fill="#3b9bd6" ${O}/><rect x="166" y="60" width="22" height="26" rx="4" fill="#3b9bd6" ${O}/><path d="M140 68h22M166 68h22" stroke="#222" stroke-width="1.5"/><rect x="200" y="64" width="26" height="22" fill="#c98a4a" ${O}/><rect x="230" y="58" width="30" height="28" fill="#c98a4a" ${O}/><path d="M245 64v14M238 71h14" stroke="#d23b3b" stroke-width="4"/><path d="M214 38v8" stroke="#222" stroke-width="2"/><path d="M207 46h14l-2 12h-10z" fill="#ffd84d" ${O}/>`:''}`
 };
-let SC_C=0;
+let SC_C=0,SC_AR=1.3;
 function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,bot}=lay(C),GY=86,lv=LV[lvl()],nt=S.ns;SC_C=C;
  const sel=k=>SEL===k?'sel':'',aria=(r,hv)=>esc(`${r.n}, ${S.dmg[r.k]?T.broken:hv?T.built:T.cost(r.c)}`);
  /* 지상 */
@@ -422,7 +422,7 @@ function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,
   s+=person('s'+i%3,q.x+(k==='bed'?52-n*17:q.w-12-n*19),q.y+96,.74,nt?'':'bob')});
  if(nt)s+=`<text x="${b.x+70}" y="${b.y+50}" font-size="15" fill="#3b6fb5" class="bob">z z Z</text>`;
  s+=`<rect x="14" y="${VH-5-18*K}" width="${Math.min(VW-28,tw(T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12*K)+16).toFixed(0)}" height="${(18*K).toFixed(0)}" rx="6" fill="#fdfdf8"/>${lbl(22,VH-9,T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12,'#d23b3b',VW-44)}`;
- return `<svg viewBox="0 0 ${VW} ${VH}" role="group" aria-label="${esc(T.sceneAria)}">${s}</svg>`}
+ SC_AR=(VW/VH).toFixed(4);return `<svg width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" role="group" aria-label="${esc(T.sceneAria)}">${s}</svg>`}
 addEventListener('resize',()=>{if($('.bscene')&&(innerWidth<560?3:4)!==SC_C)base()});
 
 /* ---------- 오프닝 영상: 핵폭발과 벙커 대피 ---------- */
@@ -541,7 +541,7 @@ function base(){
  const showUp=!S.ns&&(lvl()>=2||S.gun||S.dr||S.tur||S.rooms.wall);
  scr.innerHTML=`<div class="bl"><div class="bl-top">${statBar()}
  <p class="hint">${hint}</p></div>
- <div class="bscene">${scene(rec,ent)}</div>
+ ${(()=>{const h=scene(rec,ent);return `<div class="bscene" style="--ar:${SC_AR}">${h}</div>`})()}
  <div class="bl-bot"><div class="panel" id="pn" ${panel?'':'hidden'}>${panel}</div>
  <div class="row acts">${showUp?`<button class="ghost" id="up">${T.up}</button>`:''}${S.ns?`<button class="red" id="mor">${raidNow?T.defend:T.toMorning}</button>`:S.did?`<button class="red" id="night">${T.toNight}</button>`:`<button class="ghost" id="rest">${T.rest}</button><button class="red" id="out">${T.out}</button>`}</div>
  <details class="more"><summary>${T.more}</summary><div class="who">${S.people.map((p,i)=>`<span class="${i<3?'f':''}">${esc(p.n)} · ${p.j}</span>`).join('')}</div>
