@@ -182,6 +182,19 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
 @media(min-width:900px){.evo{grid-template-columns:repeat(3,minmax(0,1fr))}.evo button{align-content:start}}
 @media(max-width:600px){.evc{gap:10px;padding:10px}.evi{width:68px;height:68px;border-radius:12px}.evi svg{width:52px;height:52px}.evt h2{font-size:21px}.evt p{font-size:15px}.evt .rep li{flex-direction:column;gap:0}
  .acts{gap:6px}.acts .ghost{min-height:40px;font-size:15px;padding:6px 10px}}
+
+/* v3.0: 진행 표시, 층 전환, 고급 시설 */
+.tl{display:flex;gap:3px;position:relative;margin-top:8px;height:22px;font-size:13px}
+.tl i{display:grid;place-items:center;border:2px solid #222;border-radius:7px;background:#fdfdf8;font-style:normal;color:#8a8478;min-width:0;overflow:hidden;white-space:nowrap}
+.tl i b{font-weight:400}.tl i.was{background:#d7e8d2;color:#3d5a36}.tl i.on{background:#ffd84d;color:#222}
+.tl .mk{position:absolute;top:-6px;bottom:-3px;width:2px;margin-left:-1px;background:rgba(210,59,59,.4);border-radius:1px}.tl .mk::before{content:'';position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:8px solid var(--red);border-bottom:0}
+.flt{position:absolute;top:6px;right:8px;display:flex;gap:4px;line-height:1.2}
+.flt button{min-height:30px;padding:2px 11px;font-size:14px;border-radius:999px;background:#fdfdf8dd;color:#222;box-shadow:none;border:2px solid #222}.flt button.on{background:#ffd84d}
+.need{list-style:none;margin:6px 0;padding:0;display:flex;flex-wrap:wrap;gap:5px}.need li{border:2px solid #222;border-radius:999px;padding:0 9px;font-size:14px;background:#fff}.need li.no{background:#ffe3e0}.need li.ok{background:#e3f6e0}
+.pbar{position:relative;height:24px;border:2px solid #222;border-radius:999px;background:#fff;overflow:hidden;margin:6px 0}.pbar i{position:absolute;top:0;bottom:0;left:0;background:#ffd84d}.pbar.red i{background:#e9a09a}.pbar b{position:relative;display:block;text-align:center;font-weight:400;font-size:14px;line-height:20px}
+.phb{max-width:30em;margin:4px auto;text-align:left;background:#fff6d6;border:3px solid #222;border-radius:8px 12px 7px 13px;padding:8px 14px;position:relative}.phb b{display:block;font-weight:400;font-size:20px}.phb ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}
+.ver{margin:0;font-size:14px;opacity:.75;position:relative}
+@media(max-width:600px){.tl{height:17px;font-size:11px;margin-top:6px}.tl i{border-width:1.5px}.flt button{min-height:26px;font-size:12px;padding:1px 8px}}
 </style>
 
 <script>
@@ -189,7 +202,7 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
 const $=s=>document.querySelector(s),scr=$('#scr');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(Math.random()*a.length)];
-const W=720,H=480,DAYS=30,RAIDS=[10,15,20,25,30];
+const W=720,H=480,DAYS=50,RAIDS=[10,15,20,25,30,36,42,48];
 const LV=[null,
  {n:'고요한 폐허',w:720,h:480,cl:0,sl:0,rt:0,br:0,sky:['#f2a65a','#fbe6b6'],gnd:['#8c7c5c','#5a4f3c'],d:'첫날은 방사능이 없다. 둘째 날부터 작은 방사능 구름이 하루에 하나씩 늘어난다. 돌연변이는 아직 없으니 지금 많이 모아 두자.'},
  {n:'낙진이 내린 마을',w:1080,h:480,cl:4,sl:1,rt:0,br:0,sky:['#c9662b','#f0b354'],gnd:['#7a6650','#463c33'],d:'방사능 구름과 초록 돌연변이가 나타났다. 지도가 넓어졌고 멀리 마트가 보인다.'},
@@ -221,14 +234,19 @@ const JOBS=[['기술자','매일 부품 +1'],['농부','매일 식량 +2'],['의
 const NAMES=['하준','서연','도윤','지우','민서','이안','유나','건우','수아','태오','나은','시우'];
 
 /* ---------- 상태 ---------- */
-const fresh=n=>({name:n||'',day:1,hp:100,food:9,pow:5,parts:4,rooms:{door:1,bed:1},people:[{n:n||'나',j:'대장'},{n:'엄마',j:'가족'},{n:'아빠',j:'가족'}],did:false,ns:false,rd:false,tur:0,dr:0,gun:0,bagx:0,dmg:{},sites:{},site:'base',chips:0,ammo:0,stat:{runs:0,saved:0,won:0,lost:0,crates:0},over:false,won:false,snap:''});
+const fresh0=n=>({name:n||'',day:1,hp:100,food:9,pow:5,parts:4,rooms:{door:1,bed:1},people:[{n:n||'나',j:'대장'},{n:'엄마',j:'가족'},{n:'아빠',j:'가족'}],did:false,ns:false,rd:false,tur:0,dr:0,gun:0,bagx:0,dmg:{},sites:{},site:'base',chips:0,ammo:0,stat:{runs:0,saved:0,won:0,lost:0,crates:0},over:false,won:false,snap:''});
+const migrate=s=>{s.adv=s.adv||{};s.res=s.res||{p:0,done:false};s.proj=s.proj||{p:0,done:false};s.log=s.log||[];s.ch=s.ch||{};s.story=s.story||{};s.fl=s.fl||{};s.dip=s.dip||{sh:{},aid:0,n:0};s.rescued=s.rescued||[];s.tech=s.tech||0;s.sig=s.sig||0;s.evs=s.evs||{};
+ s.people.forEach((p,i)=>{if(p.id==null){p.id=i+1;p.d=p.d||1;p.from=i<3?'family':'v2';p.mood=null;p.bond=0;if(i>=3)s.rescued.push({id:p.id,n:p.n,j:p.j,d:0,from:'v2'})}});s.pid=Math.max(s.pid||0,s.people.length);
+ if((s.v||2)<3&&s.won&&s.day<DAYS){s.won=false;s.v2won=1}
+ s.v=3;return s};
+const fresh=n=>migrate(fresh0(n));
 let S=fresh('');
-try{const v=JSON.parse(localStorage.getItem('dday1')||'null');if(v&&v.rooms&&Array.isArray(v.people))S=Object.assign(S,v)}catch(e){}
-S.dmg=S.dmg||{};S.sites=S.sites||{};S.chips=S.chips||0;S.ammo=S.ammo||0;
+try{const v=JSON.parse(localStorage.getItem('dday1')||'null');if(v&&v.rooms&&Array.isArray(v.people))S=Object.assign(S,{v:2},v)}catch(e){}
+S.dmg=S.dmg||{};S.sites=S.sites||{};S.chips=S.chips||0;S.ammo=S.ammo||0;migrate(S);
 const save=()=>{try{localStorage.setItem('dday1',JSON.stringify(S))}catch(e){}};
 const snap=()=>{const c=Object.assign({},S,{snap:''});S.snap=JSON.stringify(c);save()};
 const has=k=>!!S.rooms[k]&&!(S.dmg||{})[k];
-const cap=()=>5+(has('multi')?3:0),guards=()=>S.people.filter(p=>p.j==='경비').length;
+const cap=()=>5+(has('multi')?3:0)+((S.adv.megafarm||{}).st==='done'?2:0),guards=()=>S.people.filter(p=>p.j==='경비').length;
 const nextRaid=()=>RAIDS.find(d=>d>=S.day);
 const T={shots:'탄약',quake:['밤사이 여진이 일어났다.','돌연변이가 땅굴을 파고 들어왔다.','낡은 배관이 터졌다.','방사능 폭풍이 기지를 강타했다.'],drBroke:'문 보강판 하나가 떨어져 나갔다',turBroke:'자동 포탑 하나가 부서졌다',lost1:'1개 잃음',
  broke:n=>`${n} 고장!`,needFix:'수리 필요',brokenCell:c=>`<span class="off">고장</span> · 수리 부품 ${c}`,broken:'고장',fixInfo:'고장 난 방은 효과가 멈춰요. 부품으로 고치면 다시 작동해요.',fixBtn:c=>`수리하기 (부품 ${c})`,
@@ -247,9 +265,9 @@ Object.assign(T,{ofDays:d=>`${d}일 가운데`,hp:'가족 체력',food:'식량',
  more:'자세히 보기',people:(a,b)=>`함께 사는 사람 ${a}명 / 최대 ${b}명`,bagInfo:n=>`가방 ${n}칸`,gunInfo:n=>`무기 : ${n}`,none:'없음',raidUnknown:'다음 습격 날짜 : 알 수 없음 (CCTV실을 지으면 보여요)',raidKnown:d=>`다음 습격 : DAY ${d}`,
  up:'강화',upTitle:'강화하기',gunDone:'무기 개발 완료',dr:'문 보강',drE:'방어전에서 기지 문이 25 더 튼튼해져요',tur:'자동 포탑',turE:'방어전에서 함께 쏴 줘요',done:'완료',costp:(c,ch)=>`부품 ${c}`+(ch?` + 칩 ${ch}`:''),gunReady:n=>`${n} 개발 완료! 탐험할 때 가까운 돌연변이를 자동으로 쏴요.`,
  rest:'쉬기 (체력 +10)',out:'탐험 나가기',toNight:'밤 맞이하기',toMorning:'아침 맞이하기',defend:'기지를 지켜라!',
- hudT:'둠스데이 벙커',ttl:'<u>둠스데이</u> 벙커',tagline:d=>`가족과 함께 ${d}일을 버텨라!`,captain:'대장 이름',cont:d=>`DAY ${d} 이어서 하기`,enter:'시작하기',reset:'처음부터',defName:'대장',how:'게임 방법',howL:['기지에서 부품으로 방을 지어요.','지상을 탐험해 식량, 부품, 전기를 모아요.','습격을 막으며 30일을 버티면 승리!'],
+ hudT:'둠스데이 벙커',ttl:'<u>둠스데이</u> 벙커',tagline:d=>`가족과 함께 ${d}일을 버텨라!`,captain:'대장 이름',cont:d=>`DAY ${d} 이어서 하기`,enter:'시작하기',reset:'처음부터',defName:'대장',how:'게임 방법',howL:['기지에서 부품으로 방을 지어요.','지상을 탐험해 식량, 부품, 전기를 모아요.','습격을 막으며 50일을 버티면 승리!'],
  newUp:'새 기능 : 기지 화면에 「강화」 버튼이 생겼어요. 무기, 문, 포탑, 차단벽을 강화할 수 있어요.'});
-const lvl=()=>Math.min(6,Math.ceil(S.day/5));
+const lvl=()=>Math.min(10,Math.ceil(S.day/5));
 const bagCap=()=>15+(has('lift')?3:0)+(has('plan')?3:0)+(S.bagx||0);
 const GUNS=[null,{n:'중화 물총',c:6,d:1,r:135,cd:1,ch:0,sh:12,col:'#6fc3ff',e:'초록 돌연변이를 녹이는 물을 쏴요'},{n:'전기 충격총',c:10,d:1,r:165,cd:.7,ch:2,sh:16,col:'#ffd84d',e:'더 멀리, 더 세게 쏴요'},{n:'플라스마 레이저',c:16,d:2,r:195,cd:.55,ch:4,sh:20,col:'#ff5a8a',e:'붉은 거인도 쓰러뜨려요'}];
 
@@ -299,7 +317,7 @@ function title(){
  scr.innerHTML=`<div class="center" style="padding-top:22px">
  <h1 class="ttl">${T.ttl}</h1>
  <div style="width:128px">${HAZ}</div>
- <p class="big hw" style="font-size:clamp(24px,5vw,34px);margin:0">${T.tagline(DAYS)}</p>
+ <p class="big hw" style="font-size:clamp(24px,5vw,34px);margin:0">${T.tagline(DAYS)}</p><p class="ver">v${VER} · ${T.verName}</p>${S.v2won&&S.day<=30?`<p class="sub" style="margin:0"><b>${T.v2go}</b></p>`:''}
  <input id="nm" maxlength="10" aria-label="${T.captain}" placeholder="${T.captain}" value="${esc(S.name)}">
  <div class="row" style="justify-content:center;margin-top:0"><button class="red" id="go" style="font-size:22px;min-height:56px;padding:10px 28px">${cont?T.cont(S.day):T.enter}</button>${cont?`<button class="ghost" id="reset">${T.reset}</button>`:''}</div>
  <details class="more" style="max-width:26em;text-align:left"><summary>${T.how}</summary><ul class="info">${T.howL.map(x=>`<li>${x}</li>`).join('')}<li>${T.howEv}</li></ul><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="wi" style="min-height:40px;font-size:15px;padding:6px 12px">${T.watch}</button></div></details></div>`;
@@ -384,7 +402,7 @@ let SC_C=0,SC_AR=1.3;
 function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,bot}=lay(C),GY=86,lv=LV[lvl()],nt=S.ns;SC_C=C;
  const sel=k=>SEL===k?'sel':'',aria=(r,hv)=>esc(`${r.n}, ${S.dmg[r.k]?T.broken:hv?T.built:T.cost(r.c)}`);
  /* 지상 */
- let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt?'#141a33':lv.sky[0]}"/><stop offset="1" stop-color="${nt?'#3a3f66':lv.sky[1]}"/></linearGradient>
+ let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${nt?'#141a33':skyC(lv.sky[0],'#8fd3ff')}"/><stop offset="1" stop-color="${nt?'#3a3f66':skyC(lv.sky[1],'#dff4ff')}"/></linearGradient>
  <pattern id="hz" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#fdfdf8"/><rect width="3" height="9" fill="#d23b3b"/></pattern>
  <pattern id="hy" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#ffd84d"/><rect width="7" height="14" fill="#222"/></pattern>
  <linearGradient id="dirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4f38"/><stop offset="1" stop-color="#3f2e22"/></linearGradient></defs>
@@ -392,7 +410,7 @@ function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,
  s+=nt?`<circle cx="${VW-70}" cy="30" r="15" fill="#fff6c9"/><circle cx="${VW-63}" cy="26" r="13" fill="#141a33" opacity=".85"/>${[30,150,260,400,520].filter(x=>x<VW-90).map((x,i)=>`<circle class="blink" style="animation-delay:${i*.3}s" cx="${x}" cy="${12+(i*17)%30}" r="1.6" fill="#fff"/>`).join('')}`
   :`<circle cx="${VW-70}" cy="34" r="19" fill="#fff3b0" opacity=".85"/>`;
  for(let x=150,i=0;x<VW-30;i++){const w=26+(i*37)%30,h=22+(i*53)%38;s+=`<path d="M${x} ${GY}v-${h}l${(w*.3).toFixed(0)} ${i%2?6:-5}l${(w*.3).toFixed(0)} ${i%2?-7:8}l${(w*.4).toFixed(0)} ${i%3?-4:5}V${GY}z" fill="#2b2622" opacity="${nt?.75:.5}"/>`;x+=w+10+(i*29)%34}
- if(lvl()>=2)s+=[.42,.78].map((k,i)=>`<ellipse class="bob" style="animation-delay:${i*.5}s" cx="${(VW*k).toFixed(0)}" cy="${28+i*16}" rx="34" ry="11" fill="#8cff50" opacity=".28"/>`).join('');
+ if(lvl()>=2&&!S.proj.done)s+=[.42,.78].map((k,i)=>`<ellipse class="bob" style="animation-delay:${i*.5}s" cx="${(VW*k).toFixed(0)}" cy="${28+i*16}" rx="34" ry="11" fill="#8cff50" opacity=".28"/>`).join('');
  s+=`<rect y="${GY-8}" width="${VW}" height="12" fill="${lv.gnd[0]}"/><rect y="${GY}" width="${VW}" height="${VH-GY}" fill="url(#dirt)"/>`;
  for(let i=0;i<Math.round(VW*VH/9000);i++)s+=`<ellipse cx="${(i*211)%VW}" cy="${GY+14+(i*127)%(VH-GY-20)}" rx="${5+(i*7)%7}" ry="${3+(i*5)%4}" fill="#00000026"/>`;
  /* 방사선 차단벽 */
@@ -414,7 +432,7 @@ function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,
   ${lrec?`<rect x="78" y="${GY+12}" width="40" height="16" rx="8" fill="#d23b3b"/>${lbl(98,GY+24,T.rec,10.5,'#fff',34,'middle')}`:''}`;
  s+='</g>';
  /* 방 */
- ORDER.forEach(k=>{const r=RM_(k),p=pos[k],hv=!!S.rooms[k],brk=!!S.dmg[k],can=!hv&&S.parts>=r.c,isRec=rec&&rec.k===k,off=hv&&!brk&&r.p&&S.pow<1;
+ if(FLOOR===2&&advOpen())s+=scene2(C,nt,sel);else{ORDER.forEach(k=>{const r=RM_(k),p=pos[k],hv=!!S.rooms[k],brk=!!S.dmg[k],can=!hv&&S.parts>=r.c,isRec=rec&&rec.k===k,off=hv&&!brk&&r.p&&S.pow<1;
   s+=`<g class="rm ${hv?'':'no'} ${brk?'brk':''} ${can?'can':''} ${isRec?'rec':''} ${sel(k)}" data-r="${k}" tabindex="0" role="button" aria-label="${aria(r,hv)}" transform="translate(${p.x} ${p.y})">`;
   if(hv){s+=`<clipPath id="cp-${k}"><rect width="${p.w}" height="100" rx="6"/></clipPath><g clip-path="url(#cp-${k})">${ART[k](p.w)}${off?`<rect width="${p.w}" height="100" fill="#0a0c14" opacity=".62"/>`:''}${brk?`<rect width="${p.w}" height="100" fill="#d23b3b" opacity=".34"/><path d="M${p.w*.3} 0l10 26-12 16 16 22-8 36M${p.w*.7} 0l-8 30 12 12-6 22" stroke="#222" stroke-width="3" fill="none"/>`:''}</g>
    <rect class="fr" width="${p.w}" height="100" rx="6" fill="none" stroke="#222" stroke-width="3"/>${plate(r.n,p.w-8)}`;
@@ -434,7 +452,7 @@ function scene(rec,ent){const C=innerWidth<560?3:4;K=C<4?1.4:1;const {pos,VW,VH,
  s+=extras(pos,nt);
  const used={};S.people.slice(3).forEach((p,i)=>{const ji=JOBS.findIndex(j=>j[0]===p.j),k=[JOBROOM[ji],'multi','shel','plan','bed'].find(k=>k&&S.rooms[k]&&!S.dmg[k])||'bed',n=used[k]=(used[k]||0)+1,q=pos[k];
   s+=!nt&&n===1&&(k==='farm'||k==='gen')&&k===JOBROOM[ji]?workAt(k,q,'s'+i%3,q.x+q.w-31,.74):person('s'+i%3,q.x+(k==='bed'?52-n*17:q.w-12-n*19),q.y+96,.74,nt?'':'bob')});
- if(nt)s+=`<text x="${b.x+70}" y="${b.y+50}" font-size="15" fill="#3b6fb5" class="bob">z z Z</text>`;
+ if(nt)s+=`<text x="${b.x+70}" y="${b.y+50}" font-size="15" fill="#3b6fb5" class="bob">z z Z</text>`}
  s+=`<rect x="14" y="${VH-5-18*K}" width="${Math.min(VW-28,tw(T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12*K)+16).toFixed(0)}" height="${(18*K).toFixed(0)}" rx="6" fill="#fdfdf8"/>${lbl(22,VH-9,T.wallLab[S.dmg.wall?2:S.rooms.wall?1:0],12,'#d23b3b',VW-44)}`;
  SC_AR=(VW/VH).toFixed(4);return `<svg width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" role="group" aria-label="${esc(T.sceneAria)}">${s}</svg>`}
 addEventListener('resize',()=>{if($('.bscene')&&(innerWidth<560?3:4)!==SC_C)base()});
@@ -529,17 +547,13 @@ function intro(next){
 }
 
 let SEL=null;
-function sitePick(){const pn=$('#pn'),L=lvl();if(!pn)return scav();pn.hidden=false;
- pn.innerHTML=`<h3>${T.whereTo}</h3><div class="sites">${SITES.map(x=>{const open=x.k==='base'||S.sites[x.k],ok=L>=x.lv,c=x.cost,af=c&&S.food>=c.food&&S.parts>=c.parts&&S.pow>=c.pow;
-  return `<div class="site ${open?'':'lock'}"><b>${x.n}</b><small>${x.e}</small>${open?`<button class="red" data-go="${x.k}">${T.go}</button>`:ok?`<button class="yel" data-open="${x.k}" ${af?'':'disabled'}>${T.open(c)}</button>`:`<small class="off">${T.fromLv(x.lv)}</small>`}</div>`}).join('')}</div>`;
- pn.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.site=b.dataset.go;save();scav()});
- pn.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const x=SITES.find(y=>y.k===b.dataset.open),c=x.cost;if(S.food<c.food||S.parts<c.parts||S.pow<c.pow)return;S.food-=c.food;S.parts-=c.parts;S.pow-=c.pow;S.sites[x.k]=1;save();tune([392,523,659,784,1047]);base();sitePick()});
- try{pn.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
 const REC=['gen','farm','hosp','cctv','lift','plan','multi','vault','arms','shel'];
 function base(){
+ if(!S.ns&&!S.over&&STORY[S.day]&&!S.story[S.day])return eventScreen(STORY[S.day]);
+ if(!advOpen())FLOOR=1;
  M.mode='calm';paper(true);hud(T.baseHud(S.name,lvl()));$('.case').classList.add('wide');let ent=false;if(!S.in){S.in=1;save();ent=!RM}
  const raidNow=RAIDS.includes(S.day)&&!S.rd,brk=ROOMS.find(r=>S.dmg[r.k]),recK=!S.ns&&!brk?REC.find(k=>!S.rooms[k]&&S.parts>=RM_(k).c):null,rec=recK?RM_(recK):null;
- const hint=S.ns?(raidNow?T.hints.raid:T.hints.mor):brk?T.hints.fix(brk.n,Math.ceil(brk.c/2)):rec?T.hints.rec(rec.n,rec.c):S.did?T.hints.night:T.hints.out;
+ const hint=S.ns?(raidNow?T.hints.raid:T.hints.mor):brk?T.hints.fix(brk.n,Math.ceil(brk.c/2)):rec?T.hints.rec(rec.n,rec.c):advHint()||(S.did?T.hints.night:T.hints.out);
  const cell=r=>{const on=SEL===r.k?'sel':'';
   if(S.dmg[r.k])return `<button class="room brk ${on}" data-r="${r.k}">${r.i}<span>${r.n}</span><small>${T.brokenCell(Math.ceil(r.c/2))}</small></button>`;
   const hv=S.rooms[r.k],can=!hv&&S.parts>=r.c,isRec=rec&&rec.k===r.k;
@@ -550,28 +564,31 @@ function base(){
  else if(sel)panel=`<h3>${T.roomHead(sel.n,built,sel.c)}</h3><p>${sel.e}${sel.p?T.usesPow:''}</p><div class="row">${cls}${built?'':`<button class="yel" id="build" ${S.parts>=sel.c?'':'disabled'}>${S.parts>=sel.c?T.build:T.noParts}</button>`}</div>`;
  else if(SEL==='up'){const N=GUNS[(S.gun||0)+1],wf=Math.ceil(WALL.c/2),row=(id,name,desc,btn,dis)=>`<div class="site"><b>${name}</b><small>${desc}</small><button class="yel" id="${id}" ${dis?'disabled':''}>${btn}</button></div>`;
   panel=`<h3>${T.upTitle}</h3><div class="sites">${N?row('gun',N.n,N.e,T.costp(N.c,N.ch),S.parts<N.c||(S.chips||0)<N.ch):row('gun',T.gunDone,GUNS[S.gun].e,T.done,true)}
-  ${row('dr',`${T.dr} ${S.dr||0}/4`,T.drE,(S.dr||0)>=4?T.done:T.costp(8),(S.dr||0)>=4||S.parts<8)}${row('tur',`${T.tur} ${S.tur||0}/3`,T.turE,(S.tur||0)>=3?T.done:T.costp(6),(S.tur||0)>=3||S.parts<6)}
+  ${row('dr',`${T.dr} ${S.dr||0}/${DRM()}`,T.drE,(S.dr||0)>=DRM()?T.done:T.costp(8),(S.dr||0)>=DRM()||S.parts<8)}${row('tur',`${T.tur} ${S.tur||0}/${TURM()}`,T.turE,(S.tur||0)>=TURM()?T.done:T.costp(6),(S.tur||0)>=TURM()||S.parts<6)}
   ${S.dmg.wall?row('wfix',`${WALL.n} · ${T.broken}`,T.fixInfo,T.fixBtn(wf),S.parts<wf):row('wall',WALL.n,WALL.e,S.rooms.wall?T.done:T.costp(WALL.c),!!S.rooms.wall||S.parts<WALL.c)}</div><div class="row">${cls}</div>`}
  if(SEL==='tr'&&S.trade&&!S.ns)panel=tradePanel(cls);
+ if(SEL&&SEL[1]===':'&&advOpen())panel=advPanel(SEL.slice(2),cls);
  const showUp=!S.ns&&(lvl()>=2||S.gun||S.dr||S.tur||S.rooms.wall);
- scr.innerHTML=`<div class="bl"><div class="bl-top">${statBar()}
+ scr.innerHTML=`<div class="bl"><div class="bl-top">${statBar()}${timeline()}
  <p class="hint">${hint}</p></div>
- ${(()=>{const h=scene(rec,ent);return `<div class="bscene" style="--ar:${SC_AR}">${h}</div>`})()}
+ ${(()=>{const h=scene(rec,ent);return `<div class="bscene" style="--ar:${SC_AR}">${h}${advOpen()?`<div class="flt"><button id="f1" class="${FLOOR===1?'on':''}">${T.fl[0]}</button><button id="f2" class="${FLOOR===2?'on':''}">${T.fl[1]}</button></div>`:''}</div>`})()}
  <div class="bl-bot"><div class="panel" id="pn" ${panel?'':'hidden'}>${panel}</div>
  <div class="row acts">${showUp?`<button class="ghost" id="up">${T.up}</button>`:''}${S.trade&&!S.ns?`<button class="ghost" id="tr">${T.trade}</button>`:''}${S.ns?`<button class="red" id="mor">${raidNow?T.defend:T.toMorning}</button>`:S.did?`<button class="red" id="night">${T.toNight}</button>`:`<button class="ghost" id="rest">${T.rest}</button><button class="red" id="out">${T.out}</button>`}</div>
  <details class="more"><summary>${T.more}</summary><div class="who">${S.people.map((p,i)=>`<span class="${i<3?'f':''}">${esc(p.n)} · ${p.j}</span>`).join('')}</div>
- <ul class="info"><li>LEVEL ${lvl()} · ${LV[lvl()].n}</li><li>${T.people(S.people.length,cap())}</li><li>${T.bagInfo(bagCap())} · ${T.gunInfo(S.gun?GUNS[S.gun].n:T.none)}</li><li>${has('cctv')?T.raidKnown(nextRaid()):T.raidUnknown}</li>${(S.chips||S.ammo)?`<li>${T.extra(S.chips||0,S.ammo||0)}</li>`:''}${S.trade?`<li>${T.trOn}</li>`:''}${Object.keys(S.rels||{}).length?`<li>${T.relHave(Object.keys(S.rels).map(k=>T.rel[k]).join(', '))}</li>`:''}</ul></details></div></div>`;
+ <ul class="info"><li>${T.ph.n[phase()]} (${T.ph.range[phase()]})</li><li>LEVEL ${lvl()} · ${LV[lvl()].n}</li>${advOpen()?`<li>${T.adv.info(advN(),S.res.p,S.proj.p)}</li>`:''}<li>${T.people(S.people.length,cap())}</li><li>${T.bagInfo(bagCap())} · ${T.gunInfo(S.gun?GUNS[S.gun].n:T.none)}</li><li>${has('cctv')?T.raidKnown(nextRaid()):T.raidUnknown}</li>${(S.chips||S.ammo)?`<li>${T.extra(S.chips||0,S.ammo||0)}</li>`:''}${S.trade?`<li>${T.trOn}</li>`:''}${Object.keys(S.rels||{}).length?`<li>${T.relHave(Object.keys(S.rels).map(k=>T.rel[k]).join(', '))}</li>`:''}</ul></details></div></div>`;
  const re=k=>{SEL=k;base()},on=(id,fn)=>{const b=$('#'+id);if(b)b.onclick=fn};
  scr.querySelectorAll('[data-r]').forEach(b=>{b.onclick=()=>{beep(520,.05);re(SEL===b.dataset.r?null:b.dataset.r)};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
- on('cls',()=>re(null));on('up',()=>re(SEL==='up'?null:'up'));on('tr',()=>re(SEL==='tr'?null:'tr'));[0,1,2].forEach(i=>on('to'+i,()=>{doTrade(i);re('tr')}));
+ on('cls',()=>re(null));on('f1',()=>{FLOOR=1;re(null)});on('f2',()=>{FLOOR=2;re(null)});
+ scr.querySelectorAll('[data-a]').forEach(b=>{b.onclick=()=>{beep(520,.05);re(SEL==='a:'+b.dataset.a?null:'a:'+b.dataset.a)};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
+ on('abuild',()=>{if(startBuild(SEL.slice(2))){tune([392,523,659,784]);re(SEL)}});on('carfix',()=>{if(S.parts<5||!S.car)return;S.parts-=5;S.car.hp=3;save();tune([523,659,784]);re(SEL)});on('up',()=>re(SEL==='up'?null:'up'));on('tr',()=>re(SEL==='tr'?null:'tr'));[0,1,2,3].forEach(i=>on('to'+i,()=>{doTrade(i);re('tr')}));
  on('fix',()=>{const fc=Math.ceil(sel.c/2);if(S.parts<fc)return;S.parts-=fc;delete S.dmg[sel.k];save();tune([523,659,784]);re(null)});
  on('build',()=>{if(S.parts<sel.c)return;S.parts-=sel.c;S.rooms[sel.k]=1;save();tune([523,659,784,1047]);re(null)});
  on('gun',()=>{const N=GUNS[(S.gun||0)+1];if(!N||S.parts<N.c||(S.chips||0)<N.ch)return;S.parts-=N.c;S.chips-=N.ch;S.gun=(S.gun||0)+1;save();tune([392,523,659,784,1047]);re('up');const h=$('.hint');if(h)h.textContent=T.gunReady(N.n)});
- on('dr',()=>{if(S.parts<8)return;S.parts-=8;S.dr=(S.dr||0)+1;save();tune([392,523]);re('up')});
- on('tur',()=>{if(S.parts<6)return;S.parts-=6;S.tur=(S.tur||0)+1;save();tune([523,784]);re('up')});
+ on('dr',()=>{if(S.parts<8||(S.dr||0)>=DRM())return;S.parts-=8;S.dr=(S.dr||0)+1;save();tune([392,523]);re('up')});
+ on('tur',()=>{if(S.parts<6||(S.tur||0)>=TURM())return;S.parts-=6;S.tur=(S.tur||0)+1;save();tune([523,784]);re('up')});
  on('wall',()=>{if(S.parts<WALL.c)return;S.parts-=WALL.c;S.rooms.wall=1;save();tune([523,659,784,1047]);re('up')});
  on('wfix',()=>{const wf=Math.ceil(WALL.c/2);if(S.parts<wf)return;S.parts-=wf;delete S.dmg.wall;save();tune([523,659,784]);re('up')});
- on('out',()=>{SEL=null;SITES.some(x=>x.cost&&(S.sites[x.k]||lvl()>=x.lv))?sitePick():(S.site='base',save(),scav())});
+ on('out',()=>{SEL=null;SITES.some(x=>(x.cost&&(S.sites[x.k]||lvl()>=x.lv))||(x.adv&&advDone(x.adv)))?sitePick():(S.site='base',save(),scav())});
  on('rest',()=>{S.hp=Math.min(100,S.hp+10);S.did=true;save();tune([440,554]);night()});
  on('night',night);on('mor',()=>raidNow?defense(RAIDS.indexOf(S.day)+1):morning());
  if(panel)try{$('#pn').scrollIntoView({block:'nearest'})}catch(e){}
@@ -608,7 +625,7 @@ radio:{ic:'radio',opts:t=>[
  {fn:()=>[[t.r[2],T.calm,1]]}]},
 door:{ic:'door',opts:t=>{const g=S.pg;return [
  {fn:()=>{if(g){const free=NAMES.filter(x=>!S.people.some(q=>q.n===x));
-    if(S.people.length<cap()&&free.length&&Math.random()<.6){const p={n:pick(free),j:pick(JOBS)[0]};S.people.push(p);S.stat.saved++;return [[t.r.join(p.n,p.j),T.fam1,1]]}
+    if(S.people.length<cap()&&free.length&&Math.random()<.6){const p=addPerson({n:pick(free),j:pick(JOBS)[0]},'door');return [[t.r.join(p.n,p.j),T.fam1,1]]}
     S.parts+=4;S.food+=2;return [[t.r.gift,`${T.val('parts',4)} · ${T.val('food',2)}`,1]]}
    const n=Math.min(S.food,S.gun?1:3);S.food-=n;return [[S.gun?t.r.thiefGun:t.r.thief,T.val('food',-n),0]]}},
  {fn:()=>[[g?t.r.ignoreG:t.r.ignoreB,g?T.calm:T.safe,1]]},
@@ -651,19 +668,19 @@ function rollEvent(){const d=S.day,E=S.evs=S.evs||{};let k=null;
   if(S.trade&&(E.help||-9)<d-4)pool.push('help');
   if(pool.length)k=pick(pool)}
  if(k)E[k]=d;return k}
-function eventScreen(k){const e=EV[k],t=T.ev[k],opts=e.opts(t);M.mode='calm';paper(true);SEL=null;hud(T.evHud(S.day));
+function eventScreen(k){const e=EV[k],t=T.ev[k],opts=e.opts(t);M.mode='calm';paper(true);SEL=null;hud(e.story?T.stHud(S.day):T.evHud(S.day));
  const cc=k==='door'?`<p class="cc">${has('cctv')?t.cc[S.pg?0:1]:t.noCc}</p>`:'';
- scr.innerHTML=`${statBar()}<div class="evc"><div class="evi">${EI[e.ic]}</div><div class="evt"><span class="evk ${e.rel?'rel':''}">${e.rel?T.evRel:T.evTag}</span><h2>${t.h}</h2><p>${t.p}</p>${cc}</div></div>
+ scr.innerHTML=`${statBar()}<div class="evc"><div class="evi">${EI[e.ic]}</div><div class="evt"><span class="evk ${e.rel?'rel':''}">${e.story?T.stTag:e.rel?T.evRel:T.evTag}</span><h2>${t.h}</h2><p>${typeof t.p==='function'?t.p():t.p}</p>${cc}</div></div>
  <div class="evo">${opts.map((o,i)=>{const sm=o.dis||o.s||(t.s&&t.s[i])||'';return `<button class="ghost" data-o="${i}" ${o.dis?'disabled':''}><b>${i+1}. ${o.t||t.o[i]}</b>${sm?`<small>${sm}</small>`:''}</button>`}).join('')}</div>`;
- scr.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.o];if(o.dis)return;const out=o.fn();S.pe=null;S.eo=out;S.hp=clamp(S.hp,0,100);save();out[0][2]?tune([523,659,784]):beep(180,.3,'sawtooth');eventResult(k,out)});
+ scr.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.o];if(o.dis)return;const out=o.fn();logCh(k,+b.dataset.o);if(e.story){S.story[S.day]=1;S.hp=Math.max(1,S.hp)}else{S.pe=null;S.eo=out}S.hp=clamp(S.hp,0,100);save();out[0][2]?tune([523,659,784]):beep(180,.3,'sawtooth');eventResult(k,out)});
  tune([440,554])}
 function eventResult(k,out){
  scr.innerHTML=`${statBar()}<div class="evc"><div class="evi">${EI[EV[k].ic]}</div><div class="evt"><span class="evk done">${T.evDone}</span><ul class="rep">${out.map(l=>`<li><span>${l[0]}</span><b class="${l[2]?'g':'r'}">${l[1]}</b></li>`).join('')}</ul></div></div>
- <div class="row"><button class="red" id="nx">${T.evNext}</button></div>`;
- $('#nx').onclick=()=>night()}
+ <div class="row"><button class="red" id="nx">${EV[k].story?T.toBase:T.evNext}</button></div>`;
+ $('#nx').onclick=()=>EV[k].story?base():night()}
 /* 교역: 날마다 다른 물건 두 가지와 약 상자, 한 번씩만 */
 const TR=['food','parts','pow'];
-function tradeOffers(){const d=S.day,a=TR[d%3],b=TR[(d+1)%3],c=TR[(d+2)%3];return [{g:a,gn:3,r:b,rn:3},{g:c,gn:3,r:a,rn:3},{g:'parts',gn:4,r:'hp',rn:12}]}
+function tradeOffers(){const d=S.day,a=TR[d%3],b=TR[(d+1)%3],c=TR[(d+2)%3];const o=[{g:a,gn:3,r:b,rn:3},{g:c,gn:3,r:a,rn:3},{g:'parts',gn:4,r:'hp',rn:12}];if(advDone('comms'))o.push({g:'parts',gn:8,r:'pow',rn:6});return o}
 function tradePanel(cls){const u=S.td&&S.td.d===S.day?S.td.u:{};
  return `<h3>${T.trTitle}</h3><p>${T.trInfo}</p><div class="sites">${tradeOffers().map((o,i)=>{const used=u[i],short=S[o.g]<o.gn,full=o.r==='hp'&&S.hp>=100;
   return `<div class="site"><b>${T.amt(o.g,o.gn)} → ${o.r==='hp'?`${T.trMed} (${T.val('hp',o.rn)})`:T.amt(o.r,o.rn)}</b><small>${used?T.trUsed:short?T.trShort:full?T.trFull:T.trOnce}</small><button class="yel" id="to${i}" ${used||short||full?'disabled':''}>${T.trBtn}</button></div>`}).join('')}</div><div class="row">${cls}</div>`}
@@ -686,6 +703,239 @@ function extras(pos,nt){const b=pos.bed,fy=b.y+96;let s='';
  if(S.dog)s+=`<g transform="translate(${b.x+60} ${fy})"><g class="${nt?'':'bob'}"><path d="M8 -8q6-2 5-9" stroke="#c98a4a" stroke-width="2.6" fill="none" stroke-linecap="round">${RM||nt?'':'<animateTransform attributeName="transform" type="rotate" values="-16 8 -8;18 8 -8;-16 8 -8" dur=".45s" repeatCount="indefinite"/>'}</path><ellipse cx="1" cy="-7" rx="8" ry="5" fill="#e9c08a" stroke="#222" stroke-width="1.6"/><path d="M-4 -3v3M5 -3v3" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="-7" cy="-13" r="5.5" fill="#e9c08a" stroke="#222" stroke-width="1.6"/><path d="M-11 -17q-3 3 0 7zM-3 -17q3 2 2 6z" fill="#8a5a33" stroke="#222" stroke-width="1"/><circle cx="-9" cy="-13.500" r=".9" fill="#222"/><circle cx="-5.500" cy="-13.500" r=".9" fill="#222"/><circle cx="-7.500" cy="-11" r="1.1" fill="#222"/></g></g>`;
  if(S.herb&&S.rooms.farm){const q=pos.farm;s+=`<g transform="translate(${q.x+13} ${q.y+96})"><path d="M0 -9v-9" stroke="#2f7a1c" stroke-width="2"/><path d="M0 -13q-7 0-8-7 7-1 8 7zM0 -15q7-1 7-8-7 0-7 8z" fill="#7fe06a" stroke="#222" stroke-width="1.1"/><circle cy="-20" r="2.4" fill="#fff" stroke="#222" stroke-width="1"/><path d="M-6 -9h12l-2 9h-8z" fill="#d2553f" stroke="#222" stroke-width="1.5"/></g>`}
  return s}
+let FLOOR=1;
+/* ---------- v3.0 The New Era: 세 단계, 고급 시설, 며칠 걸리는 건설과 연구, 후반부 이야기 ---------- */
+const VER='3.0';
+const phase=()=>S.day<=15?1:S.day<=25?2:3;
+const DRM=()=>phase()>=2?6:4,TURM=()=>phase()>=2?4:3;
+/* c 부품, days 공사 일수, pw 공사 중 매일 전기, job 맡는 직업(JOBS 순서), w 방 너비, req 선행 조건 */
+const ADV=[{k:'megafarm',c:35,days:3,pw:2,job:1,w:2},{k:'radlab',c:45,days:4,pw:2,job:2},{k:'comms',c:35,days:3,pw:3,job:0},{k:'garage',c:50,days:4,pw:3,job:0,w:2},{k:'purifier',c:80,days:5,pw:4,job:0,w:2,req:'res'}];
+const ADVREC=['radlab','megafarm','comms','garage','purifier'],SHEL=['river','ridge','light'];
+const AD=k=>ADV.find(a=>a.k===k),advSt=k=>(S.adv[k]||{}).st||'',advDone=k=>advSt(k)==='done',advOpen=()=>phase()>=3||Object.keys(S.adv).length>0;
+const advCost=a=>a.c-(a.k==='purifier'&&S.fl.cheap?15:0),advN=()=>ADV.filter(a=>advDone(a.k)).length;
+const jobN=ji=>S.people.filter(p=>p.j===JOBS[ji][0]).length;
+const building=()=>ADV.filter(a=>advSt(a.k)==='build'),slots=()=>jobN(0)>=2?2:1;
+const canStart=a=>phase()>=3&&!S.adv[a.k]&&!(a.req==='res'&&!S.res.done)&&building().length<slots()&&S.parts>=advCost(a);
+function addPerson(p,from){p.id=S.pid=(S.pid||3)+1;p.d=S.day;p.from=from;p.mood=null;p.bond=0;S.people.push(p);S.stat.saved++;S.rescued.push({id:p.id,n:p.n,j:p.j,d:S.day,from});return p}
+function newPerson(ji){const free=NAMES.filter(x=>!S.people.some(q=>q.n===x));return {n:pick(free.length?free:NAMES),j:JOBS[ji==null?Math.floor(Math.random()*JOBS.length):ji][0]}}
+const neededJob=()=>{const o=[0,2,1].find(ji=>!jobN(ji));return o==null?pick([0,1,2]):o};
+const logCh=(k,c)=>{S.log.push({d:S.day,k,c});S.ch[k]=c};
+const addRes=n=>{S.res.p=Math.min(100,S.res.p+n);if(S.res.p>=100&&!S.res.done){S.res.done=true;S.res.dd=S.day}};
+const addProj=n=>{S.proj.p=Math.min(advDone('purifier')?100:60,S.proj.p+n);if(S.proj.p>=100&&!S.proj.done){S.proj.done=true;S.proj.dd=S.day}};
+const mix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),p=h(a),q=h(b);return '#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const skyC=(a,b)=>mix(a,b,(S.proj.p||0)/100*.85);
+function startBuild(k){const a=AD(k);if(!canStart(a))return false;S.parts-=advCost(a);S.adv[k]={st:'build',p:0,d0:S.day,pause:''};save();return true}
+function advFinish(k,add){
+ if(k==='comms'){if(S.fl.freq)S.sig=50;if(!S.trade){S.trade=1;add(T.adv.tradeOpen,T.tradeOn,1)}}
+ if(k==='garage'){S.car={hp:3};if(S.fl.lab30){S.tech+=3;add(T.adv.lab30,T.adv.techV(3),1)}}}
+/* 밤마다: 공사 진행(전기가 모자라거나 발전기가 고장 나면 중단), 완성된 시설 가동 */
+function advNight(add){if(S.trade&&!S.dip.sh.sunny)S.dip.sh.sunny={met:S.day,rel:0};if(!advOpen())return;const push=S.fl.push?1.5:1,t=T.adv;
+ building().forEach(a=>{const o=S.adv[a.k],nm=t.n[a.k];
+  if(S.rooms.gen&&S.dmg.gen){o.pause='gen';return add(t.pauseGen(nm),t.paused,0)}
+  if(S.pow<a.pw){o.pause='pow';return add(t.pausePow(nm,a.pw),t.paused,0)}
+  S.pow-=a.pw;o.pause='';o.p=Math.min(a.days,o.p+(jobN(a.job)?1:.5)*push);
+  if(o.p>=a.days){o.st='done';o.d1=S.day;add(t.doneL(nm),t.done,1);advFinish(a.k,add)}
+  else add(t.buildL(nm,jobN(a.job)?'':t.noJob(JOBS[a.job][0])),`${Math.floor(o.p/a.days*100)}%`,1)});
+ if(advDone('megafarm')){const f=4+2*jobN(1);S.food+=f;add(t.farmL,T.val('food',f),1)}
+ if(advDone('radlab')&&!S.res.done){if(S.pow>=1){S.pow--;const n=Math.min(S.tech,2);S.tech-=n;addRes(Math.round((9+5*jobN(2))*push)+n*4);add(t.resL(n),`${t.res} ${S.res.p}%`,1);if(S.res.done)add(t.resDone,t.unlock,1)}else add(t.resNoPow,t.paused,0)}
+ if(S.res.done){S.hp+=3;add(t.cure,T.val('hp',3),1)}
+ if(advDone('purifier')&&!S.proj.done){if(S.pow>=3){S.pow-=3;const n=Math.min(S.tech,2);S.tech-=n;addProj(Math.round((10+4*jobN(0))*push)+n*3);add(t.purL(n),`${t.pur} ${S.proj.p}%`,1);if(S.proj.done)add(t.purDone,t.done,1)}else add(t.purNoPow,t.paused,0)}
+ if(advDone('comms')){if(S.pow>=1){S.pow--;S.sig+=25+10*jobN(0)+(S.fl.freq?10:0);
+   if(S.sig>=100){S.sig-=100;S.dip.n++;const nx=SHEL.find(k=>!S.dip.sh[k]);
+    if(S.dip.n%2&&S.people.length<cap()){const p=addPerson(newPerson(neededJob()),'comms');add(t.found(p.n,p.j),T.fam1,1)}
+    else if(nx){S.dip.sh[nx]={met:S.day,rel:0};S.food+=4;S.parts+=4;add(t.shel(t.sh[nx]),`${T.val('food',4)} · ${T.val('parts',4)}`,1)}
+    else{S.parts+=5;add(t.sup,T.val('parts',5),1)}}
+   else add(t.sigL,`${t.sig} ${S.sig}%`,1)}else add(t.sigNoPow,t.paused,0)}}
+function advHint(){if(phase()<3||S.ns)return '';const t=T.adv,b=building();if(b.some(a=>S.adv[a.k].pause))return t.hintPause;if((advDone('purifier')&&!S.proj.done&&S.pow<4)||(advDone('radlab')&&!S.res.done&&S.pow<2))return t.hintLowPow;
+ const a=ADVREC.map(AD).find(canStart);if(a)return t.hintStart(t.n[a.k]);if(S.did)return '';if(b.length)return t.hintBuilding(t.n[b[0].k],Math.floor(S.adv[b[0].k].p/b[0].days*100));
+ if(S.proj.done)return t.hintAllDone;if(advDone('purifier'))return t.hintPurify(S.proj.p);if(advDone('radlab')&&!S.res.done)return t.hintResearch(S.res.p);return advN()>=5?'':t.hintGo}
+function timeline(){const p=phase(),x=((S.day-.5)/DAYS*100).toFixed(1),seg=(i,f)=>`<i class="p${i} ${p===i?'on':p>i?'was':''}" style="flex:${f}"><b>${T.ph.short[i]}</b></i>`;
+ return `<div class="tl" role="img" aria-label="${esc(T.ph.tl)} : DAY ${S.day}, ${esc(T.ph.n[p])}">${seg(1,15)}${seg(2,10)}${seg(3,25)}<span class="mk" style="left:${x}%"></span></div>`}
+function phaseBlock(){const p=S.day===16?2:S.day===26?3:0;if(!p)return '';
+ return `<div class="phb"><b>${T.ph.start(T.ph.n[p])}</b><span>${T.ph.d[p]}</span><ul>${T.ph['new'+p].map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+function sitePick(){const pn=$('#pn'),L=lvl();if(!pn)return scav();pn.hidden=false;const car=S.car||{hp:0};
+ pn.innerHTML=`<h3>${T.whereTo}</h3><div class="sites">${SITES.filter(x=>!x.adv||advOpen()).map(x=>{
+  if(x.adv){const ok=advDone(x.adv),dis=car.hp<1||S.pow<x.fuel;
+   return `<div class="site ${ok?'':'lock'}"><b>${x.n}</b><small>${x.e}</small>${ok?`<button class="red" data-go="${x.k}" ${dis?'disabled':''}>${car.hp<1?T.adv.carBroke:S.pow<x.fuel?T.adv.noFuel(x.fuel):T.adv.drive(x.fuel)}</button>`:`<small class="off">${T.adv.needGarage}</small>`}</div>`}
+  const open=x.k==='base'||S.sites[x.k],ok=L>=x.lv,c=x.cost,af=c&&S.food>=c.food&&S.parts>=c.parts&&S.pow>=c.pow;
+  return `<div class="site ${open?'':'lock'}"><b>${x.n}</b><small>${x.e}</small>${open?`<button class="red" data-go="${x.k}">${T.go}</button>`:ok?`<button class="yel" data-open="${x.k}" ${af?'':'disabled'}>${T.open(c)}</button>`:`<small class="off">${T.fromLv(x.lv)}</small>`}</div>`}).join('')}</div>`;
+ pn.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const x=SITES.find(y=>y.k===b.dataset.go);if(x.adv){if(car.hp<1||S.pow<x.fuel)return;S.pow-=x.fuel;S.car.hp--}S.site=x.k;save();scav()});
+ pn.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const x=SITES.find(y=>y.k===b.dataset.open),c=x.cost;if(S.food<c.food||S.parts<c.parts||S.pow<c.pow)return;S.food-=c.food;S.parts-=c.parts;S.pow-=c.pow;S.sites[x.k]=1;save();tune([392,523,659,784,1047]);base();sitePick()});
+ try{pn.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+/* 고급 시설 설명 칸 */
+const pbar=(p,txt,red)=>`<div class="pbar ${red?'red':''}"><i style="width:${clamp(p,0,100)}%"></i><b>${txt}</b></div>`;
+function advPanel(k,cls){const a=AD(k),o=S.adv[k],t=T.adv,nm=t.n[k],c=advCost(a);
+ const need=`<ul class="need"><li>${T.amt('parts',c)}</li><li>${t.days(a.days)}</li><li>${t.pwDay(a.pw)}</li><li class="${jobN(a.job)?'ok':'no'}">${t.jobNeed(JOBS[a.job][0],jobN(a.job))}</li></ul>`;
+ if(!o){const lock=a.req==='res'&&!S.res.done,full=building().length>=slots(),short=S.parts<c;
+  return `<h3>${nm}</h3><p>${t.e[k]}</p>${need}${lock?`<p class="off">${t.needRes}</p>`:full?`<p class="off">${t.full(slots())}</p>`:''}<div class="row">${cls}<button class="yel" id="abuild" ${lock||full||short?'disabled':''}>${short&&!lock&&!full?T.noParts:t.start}</button></div>`}
+ if(o.st==='build'){const pc=Math.floor(o.p/a.days*100),left=Math.ceil((a.days-o.p)/((jobN(a.job)?1:.5)*(S.fl.push?1.5:1)));
+  return `<h3>${nm} · ${o.pause?t.paused:t.building}</h3>${pbar(pc,`${pc}%`,!!o.pause)}<p>${o.pause==='gen'?t.pauseGenS:o.pause==='pow'?t.pausePowS(a.pw):t.left(left)}</p>${need}<div class="row">${cls}</div>`}
+ let x='';
+ if(k==='megafarm')x=`<p><b>${t.out(4+2*jobN(1))}</b></p>`;
+ if(k==='radlab')x=pbar(S.res.p,t.resNow(S.res.p))+(S.tech?`<p>${t.tech(S.tech)}</p>`:'');
+ if(k==='comms'){const sh=Object.keys(S.dip.sh).filter(s=>t.sh[s]).map(s=>t.sh[s]);x=pbar(S.sig,t.sigNow(S.sig))+(sh.length?`<p>${t.shFound(sh.join(', '))}</p>`:'')}
+ if(k==='garage'){const hp=(S.car||{hp:0}).hp;x=`<p><b>${t.carHp(hp)}</b></p><div class="row" style="justify-content:flex-start"><button class="yel" id="carfix" ${hp>=3||S.parts<5?'disabled':''}>${hp>=3?t.carOk:t.carFix(5)}</button></div>`}
+ if(k==='purifier')x=pbar(S.proj.p,t.purNow(S.proj.p))+(S.tech?`<p>${t.tech(S.tech)}</p>`:'');
+ return `<h3>${nm} · ${T.built}</h3><p>${t.e[k]}</p>${x}<div class="row">${cls}</div>`}
+/* 지하 2층 그림 */
+const ICA={megafarm:ic('<path d="M16 28V8M16 12q-5-1-5-6 5 1 5 6M16 12q5-1 5-6-5 1-5 6M16 19q-6-1-6-7 6 1 6 7M16 19q6-1 6-7-6 1-6 7M8 28h16"/>'),radlab:ic('<path d="M12 4h8M13 4v8L6 25a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3l-7-13V4M9 20h14"/>'),
+ comms:ic('<path d="M6 10a12 12 0 0 0 16 16zM14 18l8-8M22 6a4 4 0 0 1 4 4M22 2a8 8 0 0 1 8 8M10 28h14"/>'),garage:ic('<path d="M4 20l3-8h14l5 5h3v6H4zM9 12v5h12"/><circle cx="10" cy="24" r="3"/><circle cx="23" cy="24" r="3"/>'),
+ purifier:ic('<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="2"/><path d="M16 14q-1-7 4-8 2 5-4 8M18 16q7-1 8 4-5 2-8-4M16 18q1 7-4 8-2-5 4-8M14 16q-7 1-8-4 5-2 8 4"/>')};
+const spin=(cx,cy,dur)=>RM?'':`<animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${dur}" repeatCount="indefinite"/>`;
+const ART2={
+megafarm:w=>{let s=`<rect width="${w}" height="100" fill="#1d2f1c"/><rect y="86" width="${w}" height="14" fill="#142013"/><path d="M8 35h${w-16}" stroke="#8d99a6" stroke-width="3"/>`;
+ const n=Math.max(3,Math.floor((w-28)/62));for(let i=0;i<n;i++){const x=14+i*((w-28)/n),lw=(w-28)/n-8;s+=`<rect x="${x}" y="24" width="${lw}" height="5" rx="2" fill="#ffb3f0"/><rect x="${x}" y="29" width="${lw}" height="26" fill="#ffb3f0" opacity=".1"/><circle class="blink" style="animation-delay:${i*.25}s" cx="${x+lw/2}" cy="41" r="1.6" fill="#8fd3ff"/>`}
+ [58,82].forEach((y,j)=>{s+=`<rect x="10" y="${y}" width="${w-44}" height="6" rx="2" fill="#8a5a33" ${O}/>`;const m=Math.floor((w-64)/20);
+  for(let i=0;i<m;i++){const x=20+i*((w-64)/(m-1||1));s+=(i+j)%2?`<path d="M${x} ${y}v-14" stroke="#b8a13a" stroke-width="2.5"/><path d="M${x} ${y-16}q-4 2-3 7M${x} ${y-16}q4 2 3 7M${x} ${y-11}q-4 2-3 6M${x} ${y-11}q4 2 3 6" stroke="#f2c230" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+   :`<path d="M${x} ${y}v-11" stroke="#2f7a1c" stroke-width="2.5"/><ellipse cx="${x-5}" cy="${y-11}" rx="6" ry="3.5" fill="#57c24a" transform="rotate(-25 ${x-5} ${y-11})"/><ellipse cx="${x+5}" cy="${y-13}" rx="6" ry="3.5" fill="#7fe06a" transform="rotate(25 ${x+5} ${y-13})"/><circle cx="${x+1}" cy="${y-5}" r="2.8" fill="#e2553f"/>`}});
+ return s+`<rect x="${w-30}" y="68" width="22" height="18" fill="#c98a4a" ${O}/><circle cx="${w-24}" cy="67" r="3.4" fill="#e2553f" ${O}/><circle cx="${w-16}" cy="66" r="3.4" fill="#f2c230" ${O}/><path d="M${w-30} 77h22" stroke="#222" stroke-width="1.5"/>`},
+radlab:w=>`<rect width="${w}" height="100" fill="#e6ecf4"/><rect y="86" width="${w}" height="14" fill="#b9c4d3"/>
+ <circle cx="22" cy="40" r="11" fill="#ffd84d" ${O}/><path d="M22 40l-7-6a9 9 0 0 1 14 0zM22 40l8 5a9 9 0 0 1-12 3zM22 40l-1 9" fill="#222" stroke="#222" stroke-width="1"/><circle cx="22" cy="40" r="2.6" fill="#ffd84d" stroke="#222"/>
+ <rect x="42" y="28" width="62" height="24" rx="3" fill="#0b0f14" ${O}/><rect x="47" y="40" width="52" height="7" rx="3" fill="#33404d"/><rect x="47" y="40" width="${(52*S.res.p/100).toFixed(1)}" height="7" rx="3" fill="${S.res.done?'#5dff8a':'#ffd84d'}"/><text x="73" y="37" font-size="8" fill="#9dff8a" text-anchor="middle">${S.res.p}%</text>
+ <rect x="8" y="72" width="${w-44}" height="5" fill="#8d99a6" ${O}/><path d="M12 77v9M${w-40} 77v9" stroke="#8d99a6" stroke-width="3"/>
+ <path d="M18 60h8M20 60v4l-6 8h16l-6-8v-4" fill="#bff5c8" ${O}/><circle class="bob" cx="22" cy="68" r="1.6" fill="#3fbf5f"/><path d="M40 58h7M41.500 58v5l-4 9h12l-4-9v-5" fill="#bfe6ff" ${O}/><circle class="bob" style="animation-delay:.4s" cx="43" cy="69" r="1.4" fill="#3b9bd6"/>
+ <path d="M66 72h18M75 72v-8l6-8" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="78" y="50" width="6" height="9" rx="2" fill="#59636c" ${O} transform="rotate(35 81 54)"/>
+ <rect x="${w-30}" y="42" width="22" height="44" rx="3" fill="#fff" ${O}/><path d="M${w-25} 50q6-6 12 0v24h-12z" fill="#ffd84d" ${O}/><rect x="${w-23}" y="52" width="8" height="5" rx="2" fill="#bfe6ff" ${O}/>`,
+comms:w=>`<rect width="${w}" height="100" fill="#1c2540"/><rect y="86" width="${w}" height="14" fill="#121830"/>
+ <rect x="8" y="28" width="66" height="36" rx="3" fill="#0b0f14" stroke="#59636c" stroke-width="2"/><path d="M14 40q8-8 16 0t16 0 16 0" stroke="#2a5d8a" stroke-width="1.5" fill="none"/><path class="ecg" d="M12 54h10l3-7 5 12 4-9 3 4h10l3-6 4 6h14" stroke="#5dff8a" stroke-width="1.8" fill="none"/>
+ ${[[22,36],[40,33],[58,38]].map(([x,y],i)=>`<circle class="blink" style="animation-delay:${i*.4}s" cx="${x}" cy="${y}" r="2" fill="#ffd84d"/>`).join('')}<text x="68" y="38" font-size="8" fill="#9dff8a" text-anchor="end">${S.sig}%</text>
+ <rect x="8" y="72" width="70" height="8" rx="2" fill="#59636c" ${O}/><circle class="blink" cx="18" cy="76" r="2" fill="#ff4d3d"/><circle cx="28" cy="76" r="2" fill="#5dff8a"/><circle cx="38" cy="76" r="2" fill="#ffd84d"/><path d="M12 80v6M74 80v6" stroke="#59636c" stroke-width="3"/>
+ <path d="M${w-30} 86V60" stroke="#8d99a6" stroke-width="5"/><path d="M${w-40} 86h20" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+ <g><path d="M${w-52} 38a24 24 0 0 0 40 22z" fill="#d9dfe6" ${O}/><path d="M${w-32} 49l12-13" stroke="#222" stroke-width="2"/><circle cx="${w-19}" cy="35" r="3" fill="#e2553f" ${O}/></g>
+ <path class="blink" d="M${w-14} 28a9 9 0 0 1 7 8M${w-12} 22a15 15 0 0 1 11 13" stroke="#6fc3ff" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+garage:w=>{const cx=w/2,hp=(S.car||{hp:0}).hp;return `<rect width="${w}" height="100" fill="#4a4f55"/><rect y="86" width="${w}" height="14" fill="#33373c"/><rect y="24" width="${w}" height="6" fill="url(#hy)"/>
+ <rect x="10" y="36" width="50" height="30" rx="3" fill="#6b5a45" ${O}/><path d="M18 42v16M16 42h4M28 44l8 12M36 44l-8 12M46 42v12" stroke="#d9dfe6" stroke-width="2.5" stroke-linecap="round"/><circle cx="46" cy="58" r="3" fill="none" stroke="#d9dfe6" stroke-width="2"/>
+ ${[0,1,2].map(i=>`<rect x="${14+i*12}" y="70" width="9" height="9" rx="2" fill="${i<hp?'#5dff8a':'#59636c'}" ${O}/>`).join('')}
+ <path d="M${cx-52} 84v-14h14l10-14h36l12 14h24v14z" fill="${hp?'#f2c230':'#b9a04a'}" ${O}/><path d="M${cx-24} 68l7-9h14v9zM${cx+2} 59h13l8 9h-21z" fill="#bfe6ff" ${O}/><rect x="${cx+40}" y="72" width="8" height="5" rx="2" fill="#fff6c9" ${O}/><path d="M${cx-46} 70V52" stroke="#222" stroke-width="2"/><circle class="blink" cx="${cx-46}" cy="50" r="2.4" fill="#e2553f"/>
+ ${[-30,30].map(d=>`<circle cx="${cx+d}" cy="85" r="10" fill="#222"/><circle cx="${cx+d}" cy="85" r="4.500" fill="#8d99a6"/>`).join('')}
+ ${hp?'':`<circle class="bob" cx="${cx+34}" cy="52" r="5" fill="#8d8478" opacity=".8"/><circle class="bob" style="animation-delay:.5s" cx="${cx+42}" cy="44" r="7" fill="#8d8478" opacity=".6"/>`}
+ <rect x="${w-70}" y="62" width="18" height="24" rx="3" fill="#d23b3b" ${O}/><path d="M${w-70} 70h18M${w-70} 78h18" stroke="#222" stroke-width="1.5"/>
+ ${[0,1,2].map(i=>`<ellipse cx="${w-28}" cy="${82-i*8}" rx="14" ry="5" fill="#222" stroke="#59636c" stroke-width="2"/>`).join('')}`},
+purifier:w=>{const p=S.proj.p,run=advDone('purifier')&&!S.proj.done,fx=w-52,fy=58,gx=w-112,an=(-120+2.4*p)*Math.PI/180;
+ return `<rect width="${w}" height="100" fill="#1f3a44"/><rect y="86" width="${w}" height="14" fill="#14272e"/><path d="M12 30h${w-24}" stroke="#8d99a6" stroke-width="5"/>
+ ${[0,1,2].map(i=>{const x=14+i*46,lv=44*(.25+.75*p/100);return `<path d="M${x+15} 30v8" stroke="#8d99a6" stroke-width="5"/><rect x="${x}" y="38" width="30" height="48" rx="10" fill="#0f2229" ${O}/><rect x="${x+3}" y="${83-lv}" width="24" height="${lv}" rx="7" fill="${p>=100?'#7fe06a':'#6fc3ff'}"/><circle class="bob" style="animation-delay:${i*.3}s" cx="${x+11+i*3}" cy="${78-lv/3}" r="2" fill="#fff" opacity=".8"/>`}).join('')}
+ <circle cx="${gx}" cy="52" r="15" fill="#fdfdf8" ${O}/><path d="M${gx-10} 60a13 13 0 0 1 3-18" stroke="#d23b3b" stroke-width="3" fill="none"/><path d="M${gx+10} 60a13 13 0 0 0-3-18" stroke="#3fbf5f" stroke-width="3" fill="none"/><path d="M${gx} 52L${(gx+11*Math.sin(an)).toFixed(1)} ${(52-11*Math.cos(an)).toFixed(1)}" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="${gx}" cy="52" r="2.4" fill="#222"/><text x="${gx}" y="80" font-size="9" fill="#bfe6ff" text-anchor="middle">${p}%</text>
+ <circle cx="${fx}" cy="${fy}" r="27" fill="#0f2229" ${O}/><g>${[0,90,180,270].map(a=>`<path d="M${fx} ${fy}q-7-16 6-23 9 12-6 23z" fill="#8fd3ff" stroke="#222" stroke-width="1.5" transform="rotate(${a} ${fx} ${fy})"/>`).join('')}${run?spin(fx,fy,'2.2s'):''}</g><circle cx="${fx}" cy="${fy}" r="4" fill="#fdfdf8" ${O}/>
+ <path d="M${w-14} 86V30" stroke="#8d99a6" stroke-width="6"/><path d="M${w-22} 44q8-10 16 0-8 6-16 0z" fill="#57c24a" ${O}/>`}};
+const consArt=(w,pc,paused)=>{let s=`<rect width="${w}" height="100" fill="#3a3026"/><rect y="86" width="${w}" height="14" fill="#2a221b"/>`;
+ for(let x=16;x<w-8;x+=46)s+=`<path d="M${x} 86V30" stroke="#f2c230" stroke-width="3.5"/>`;
+ s+=`<path d="M10 46h${w-20}M10 66h${w-20}" stroke="#f2c230" stroke-width="3"/>`;for(let x=16;x+46<w-8;x+=92)s+=`<path d="M${x} 66l46-20" stroke="#c9a227" stroke-width="2"/>`;
+ const hx=(w*.62).toFixed(0);s+=`<path d="M${hx} 24v18" stroke="#222" stroke-width="2"/><g class="bob"><rect x="${hx-9}" y="42" width="18" height="13" fill="#c98a4a" ${O}/><path d="M${hx-9} 48h18" stroke="#222" stroke-width="1.2"/></g>`;
+ s+=`<path d="M${w-30} 86l6-14 6 14z" fill="#f08a2a" ${O}/><path d="M${w-27.500} 80h7" stroke="#fff" stroke-width="2"/><rect x="12" y="74" width="20" height="12" fill="#8d99a6" ${O}/><rect x="20" y="64" width="18" height="10" fill="#8d99a6" ${O}/>`;
+ return s+`<rect x="10" y="89" width="${w-20}" height="8" rx="4" fill="#00000088"/><rect x="10" y="89" width="${((w-20)*pc/100).toFixed(1)}" height="8" rx="4" fill="${paused?'#d23b3b':'#ffd84d'}"/>`};
+const pillC=(cx,y,txt,bg,fg,maxw)=>{const wd=Math.min(maxw,tw(txt,12*K)+18),h=20*K;return `<rect x="${(cx-wd/2).toFixed(1)}" y="${y}" width="${wd.toFixed(1)}" height="${h.toFixed(0)}" rx="${(h/2).toFixed(0)}" fill="${bg}" stroke="#222" stroke-width="1.5"/>${lbl(cx,y+h*.72,txt,12,fg,wd-14,'middle')}`};
+function lay2(C){const RW=138,RH=100,GP=6,X0=132,Y0=98,pos={};let col=0,row=0;
+ ADV.forEach(a=>{const n=a.k==='purifier'&&C===3?3:(a.w||1);if(col+n>C){col=0;row++}pos[a.k]={x:X0+col*(RW+GP),y:Y0+row*(RH+GP),w:n*RW+(n-1)*GP,h:RH};col+=n});
+ return {pos,by:Y0+(row+1)*(RH+GP),bw:C*RW+(C-1)*GP}}
+function scene2(C,nt,sel){const {pos,by,bw}=lay2(C),t=T.adv;let s='';
+ const who=(ji,fb)=>{const i=S.people.findIndex((p,i)=>i>=3&&p.j===JOBS[ji][0]);return i<0?fb:'s'+(i-3)%3};
+ ADV.forEach(a=>{const k=a.k,p=pos[k],o=S.adv[k],nm=t.n[k],lock=!o&&a.req==='res'&&!S.res.done,can=canStart(a),isRec=can&&ADVREC.map(AD).find(canStart)===a;
+  s+=`<g class="rm ${o&&o.st==='done'?'':'no'} ${can?'can':''} ${isRec?'rec':''} ${sel('a:'+k)}" data-a="${k}" tabindex="0" role="button" aria-label="${esc(nm+', '+(o?o.st==='done'?T.built:t.building:lock?t.lock:t.costL(advCost(a),a.days)))}" transform="translate(${p.x} ${p.y})">`;
+  if(o){const done=o.st==='done',pc=Math.floor(o.p/a.days*100);
+   s+=`<clipPath id="cq-${k}"><rect width="${p.w}" height="100" rx="6"/></clipPath><g clip-path="url(#cq-${k})">${done?ART2[k](p.w):consArt(p.w,pc,!!o.pause)}</g><rect class="fr" width="${p.w}" height="100" rx="6" fill="none" stroke="#222" stroke-width="3"/>${plate(nm,p.w-8)}`;
+   if(!done)s+=pillC(p.w/2,44,o.pause==='gen'?t.pillGen:o.pause==='pow'?t.pillPow:`${t.building} ${pc}%`,o.pause?'#d23b3b':'#ffd84d',o.pause?'#fff':'#222',p.w-12)}
+  else{const col=can?'#9dff8a':'#e9dcc0';
+   s+=`<rect class="fr" width="${p.w}" height="100" rx="8" fill="#0000002e" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 7"/>${(lock?RM_('vault').i:ICA[k]).replace('<svg ',`<svg x="${p.w/2-(K>1?14:17)}" y="${K>1?8:14}" width="${K>1?28:34}" height="${K>1?28:34}" color="${col}" `)}${lbl(p.w/2,K>1?58:65,nm,14,can?'#d8ffd0':'#f3e9d2',p.w-12,'middle')}`;
+   const ct=lock?t.lock:t.costL(advCost(a),a.days),cw=Math.min(p.w-10,tw(ct,12*K)+20);
+   s+=`<rect x="${(p.w/2-cw/2).toFixed(1)}" y="${K>1?66:73}" width="${cw.toFixed(1)}" height="${K>1?27:19}" rx="${K>1?12:9}" fill="${can?'#2f8f47':'#00000066'}"/>${lbl(p.w/2,K>1?85.5:86.5,ct,12,'#fff',cw-12,'middle')}`;
+   if(isRec)s+=`<rect x="${p.w-(K>1?62:52)}" y="4" width="${K>1?58:47}" height="${(18*K).toFixed(0)}" rx="9" fill="#d23b3b"/>${lbl(p.w-(K>1?33:28.5),4+13.5*K,T.rec,11.5,'#fff',K>1?50:39,'middle')}`}
+  s+='</g>'});
+ /* 현황판 */
+ const bars=[[t.bAdv,advN()*20,`${advN()} / 5`],[t.res,S.res.p,`${S.res.p}%`],[t.pur,S.proj.p,`${S.proj.p}%`]],cw=(bw-16)/3;
+ s+=`<rect x="132" y="${by}" width="${bw}" height="100" rx="8" fill="#15130fcc" stroke="#222" stroke-width="3"/>${lbl(132+bw/2,by+12+10*K,T.adv.board,13,'#ffd84d',bw-20,'middle')}`;
+ bars.forEach(([lab,v,txt],i)=>{const x=140+i*cw,y=by+30+12*K;s+=`${lbl(x+4,y,lab,11,'#f3e9d2',cw*.55)}${lbl(x+cw-10,y,txt,11,'#fff',cw*.4,'end')}<rect x="${x+4}" y="${y+7}" width="${cw-14}" height="10" rx="5" fill="#ffffff22"/><rect x="${x+4}" y="${y+7}" width="${((cw-14)*v/100).toFixed(1)}" height="10" rx="5" fill="${i===2?'#7fe06a':i===1?'#6fc3ff':'#ffd84d'}"/>`});
+ /* 일하는 사람들 */
+ if(!nt){let first=true;ADV.forEach(a=>{const o=S.adv[a.k],q=pos[a.k];if(!o)return;const X=q.x+q.w-31;
+  if(o.st==='build'){if(!o.pause){s+=workAt('gen',q,first?who(0,'dad'):who(a.job,'mom'),X,.8);first=false}return}
+  if(a.k==='megafarm')s+=workAt('farm',q,who(1,'mom'),X-30,.76);
+  if(a.k==='radlab')s+=person(who(2,'mom'),q.x+q.w-46,q.y+96,.76,'bob');
+  if(a.k==='comms')s+=person(who(0,'kid'),q.x+64,q.y+96,.76,'bob');
+  if(a.k==='garage')s+=workAt('gen',q,who(0,'dad'),q.x+q.w/2+92,.78);
+  if(a.k==='purifier')s+=person(who(0,'dad'),q.x+q.w-98,q.y+96,.76,'bob')})}
+ return s}
+/* 후반부 이야기: 정해진 날 아침에 일어난다. 앞선 선택에 따라 내용이 달라진다 */
+const STORY={25:'s25',28:'s28',30:'s30',33:'s33',35:'s35',38:'s38',40:'s40',43:'s43',45:'s45',48:'s48',50:'s50'};
+Object.assign(EI,{
+surv:'<svg viewBox="0 0 48 48"><path d="M4 42h40" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><path d="M8 42V24l8-8 6 6v20M26 42V18l8-6 8 8v22" fill="#8d8478" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="26" width="5" height="6" fill="#222"/><rect x="32" y="22" width="5" height="6" fill="#222"/><circle cx="24" cy="28" r="4.500" fill="#ffd9b0" stroke="#222" stroke-width="2"/><path d="M18 42v-5q0-5 6-5t6 5v5z" fill="#3fbf5f" stroke="#222" stroke-width="2"/><path d="M30 26l5-6" stroke="#ffd84d" stroke-width="3" stroke-linecap="round"/></svg>',
+lab:'<svg viewBox="0 0 48 48"><path d="M18 6h12M20 6v13L8 38a4 4 0 0 0 4 6h24a4 4 0 0 0 4-6L28 19V6" fill="#e6ecf4" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 32h22l5 8a2 2 0 0 1-2 3H10a2 2 0 0 1-2-3z" fill="#7fe06a" stroke="#222" stroke-width="2"/><circle cx="20" cy="37" r="2" fill="#fff"/><circle cx="28" cy="35" r="1.5" fill="#fff"/><circle cx="24" cy="27" r="2" fill="#7fe06a" stroke="#222"/></svg>',
+crowd:'<svg viewBox="0 0 48 48"><circle cx="12" cy="18" r="5" fill="#ffd9b0" stroke="#222" stroke-width="2"/><path d="M4 40v-8q0-7 8-7t8 7v8z" fill="#c98a4a" stroke="#222" stroke-width="2"/><circle cx="36" cy="18" r="5" fill="#ffd9b0" stroke="#222" stroke-width="2"/><path d="M28 40v-8q0-7 8-7t8 7v8z" fill="#7fae6a" stroke="#222" stroke-width="2"/><circle cx="24" cy="15" r="6" fill="#ffd9b0" stroke="#222" stroke-width="2.5"/><path d="M14 44V33q0-9 10-9t10 9v11z" fill="#9a7fd0" stroke="#222" stroke-width="2.5"/></svg>',
+bolt:'<svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="28" rx="5" fill="#f2c230" stroke="#222" stroke-width="2.5"/><path d="M27 17l-9 12h7l-3 10 10-13h-7z" fill="#222"/><path d="M12 14q-2-6 3-8M20 14q1-7 6-7M34 14q4-5 0-9" stroke="#59636c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 8l4-4M40 12l5-1" stroke="#e2553f" stroke-width="2.5" stroke-linecap="round"/></svg>',
+storm:'<svg viewBox="0 0 48 48"><path d="M12 26a8 8 0 0 1 2-16 11 11 0 0 1 21 2 7 7 0 0 1 1 14z" fill="#59636c" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 26l-6 9h6l-3 9 9-11h-6l3-7z" fill="#8cff50" stroke="#222" stroke-width="2" stroke-linejoin="round"/><path d="M10 32l-3 7M38 31l-3 8M14 40l-2 4" stroke="#8cff50" stroke-width="2.5" stroke-linecap="round"/></svg>',
+gauge:'<svg viewBox="0 0 48 48"><path d="M6 34a18 18 0 0 1 36 0z" fill="#fdfdf8" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 32a14 14 0 0 1 6-11" stroke="#3fbf5f" stroke-width="4" fill="none"/><path d="M18 20a14 14 0 0 1 12 0" stroke="#f2c230" stroke-width="4" fill="none"/><path d="M32 21a14 14 0 0 1 6 11" stroke="#d23b3b" stroke-width="4" fill="none"/><path d="M24 33l8-9" stroke="#222" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="33" r="3" fill="#222"/><rect x="6" y="36" width="36" height="6" rx="2" fill="#8d99a6" stroke="#222" stroke-width="2"/></svg>',
+doc:'<svg viewBox="0 0 48 48"><path d="M10 4h20l8 8v32H10z" fill="#fdf6c8" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 4v8h8" fill="#e9dcc0" stroke="#222" stroke-width="2"/><path d="M15 18h14M15 24h18M15 30h10" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="31" cy="35" r="6" fill="#6fc3ff" stroke="#222" stroke-width="2"/><path d="M31 31v8M27 35h8" stroke="#222" stroke-width="1.5"/></svg>',
+check:'<svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="38" rx="4" fill="#fdfdf8" stroke="#222" stroke-width="2.5"/><rect x="17" y="3" width="14" height="7" rx="2" fill="#8d99a6" stroke="#222" stroke-width="2"/><path d="M14 19l3 3 5-6M14 30l3 3 5-6" stroke="#3fbf5f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 20h9M26 31h9" stroke="#222" stroke-width="2" stroke-linecap="round"/></svg>',
+alarm:'<svg viewBox="0 0 48 48"><path d="M12 36V24a12 12 0 0 1 24 0v12z" fill="#e2553f" stroke="#222" stroke-width="2.5"/><rect x="8" y="36" width="32" height="7" rx="2" fill="#59636c" stroke="#222" stroke-width="2.5"/><path d="M18 26a6 6 0 0 1 6-7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M24 3v5M8 9l4 4M40 9l-4 4M3 22h5M40 22h5" stroke="#f2c230" stroke-width="3" stroke-linecap="round"/></svg>',
+sun:'<svg viewBox="0 0 48 48"><path d="M4 36h40" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><path d="M12 36a12 12 0 0 1 24 0z" fill="#ffd84d" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 8v8M8 20l6 5M40 20l-6 5M4 30h5M39 30h5M14 12l3 6M34 12l-3 6" stroke="#f2a65a" stroke-width="3" stroke-linecap="round"/><path d="M10 42h28" stroke="#57a24a" stroke-width="3" stroke-linecap="round"/></svg>'});
+const joinOr=(out,t,from)=>{if(S.people.length<cap()){const p=addPerson(newPerson(neededJob()),from);out.push([t.r.join(p.n,p.j),T.fam1,1])}else{S.parts+=5;out.push([t.r.fullGift,T.val('parts',5),1])}return out};
+const allies=()=>{if(S.dip.aid>0){S.fl.allies=Math.min(3,S.dip.aid+1);return [[T.st.allies,T.st.alliesV(S.fl.allies),1]]}return []};
+const upDef=()=>{S.tur=Math.min(TURM(),(S.tur||0)+1);S.dr=Math.min(DRM(),(S.dr||0)+1)};
+Object.assign(GIFT,{
+ surv:()=>{if(S.people.length<cap()){const p=addPerson(newPerson(neededJob()),'story');return [T.gf.surv(p.n,p.j),T.fam1]}S.parts+=5;return [T.gf.survFull,T.val('parts',5)]},
+ ref:()=>{S.parts+=8;return [T.gf.ref,T.val('parts',8)]},
+ genfix:()=>{delete S.dmg.gen;return [T.gf.genfix,T.st.fixed]},
+ share:()=>{S.parts+=10;S.food+=6;return [T.gf.share,`${T.val('parts',10)} · ${T.val('food',6)}`]}});
+Object.assign(EV,{
+s25:{ic:'radio',story:1,opts:t=>[
+ {fn:()=>{S.fl.far=1;return [[t.r[0],T.st.bond,1]]}},
+ {fn:()=>{S.fl.freq=1;return [[t.r[1],T.st.note,1]]}},
+ {fn:()=>[[t.r[2],T.calm,1]]}]},
+s28:{ic:'surv',story:1,opts:t=>[
+ {dis:S.food<3&&T.needFood,fn:()=>{S.food-=3;const out=joinOr([],t,'story');if(S.fl.far)joinOr(out,t,'story');else if(Math.random()<.5){S.hp-=6;out.push([t.r.search,T.val('hp',-6),0])}return out}},
+ {dis:!S.trade&&!advDone('comms')&&T.st.needRadio,fn:()=>{gift(2,'surv');return [[t.r.guide,T.st.soon,1]]}},
+ {fn:()=>[[t.r.pass,T.calm,1]]}]},
+s30:{ic:'lab',story:1,opts:t=>{const safe=has('hosp')||advDone('radlab');return [
+ {s:safe?t.sSafe:t.sRisk,fn:()=>{addRes(20);const out=[[t.r[0],`${T.adv.res} +20%`,1]];if(!safe){S.hp-=8;out.push([t.r[1],T.val('hp',-8),0])}return out}},
+ {s:t.sLater,fn:()=>{S.fl.lab30=1;if(advDone('garage')){S.tech+=3;return [[T.adv.lab30,T.adv.techV(3),1]]}return [[t.r[2],T.st.note,1]]}},
+ {fn:()=>{S.parts+=4;return [[t.r[3],T.val('parts',4),1]]}}]}},
+s33:{ic:'crowd',story:1,opts:t=>{const mf=advDone('megafarm'),sun=S.ch.help===0||S.ch.help===1,c1=mf?0:4,c2=Math.max(2,(mf?4:8)-(sun?2:0));return [
+ {t:t.o[0]+(c1?` (${T.amt('food',c1)})`:''),s:mf?t.sMf:'',dis:(S.people.length>=cap()&&t.full)||(S.food<c1&&T.needFood),fn:()=>{S.food-=c1;S.dip.aid++;const out=[];joinOr(out,t,'story');if(S.people.length<cap())joinOr(out,t,'story');return out}},
+ {t:`${t.o[1]} (${T.amt('food',c2)})`,s:sun?t.sSun:'',dis:S.food<c2&&T.needFood,fn:()=>{S.food-=c2;S.dip.aid++;gift(3,'ref');return [[t.r.aid,T.val('food',-c2),1]]}},
+ {fn:()=>[[t.r.no,T.calm,1]]}]}},
+s35:{ic:'bolt',story:1,opts:t=>{const lose=Math.floor(S.pow/2);return [
+ {dis:S.parts<8&&T.needParts,fn:()=>{S.parts-=8;S.pow-=lose;return [[t.r[0],T.val('parts',-8),1],[t.r[3],T.val('pow',-lose),0]]}},
+ {dis:!jobN(0)&&t.needEng,fn:()=>{S.pow-=lose;if(S.rooms.gen)S.dmg.gen=1;gift(1,'genfix');return [[t.r[1],T.st.tomorrow,1],[t.r[3],T.val('pow',-lose),0]]}},
+ {fn:()=>{const l2=Math.min(S.pow,lose+3);S.pow-=l2;if(S.rooms.gen)S.dmg.gen=1;return [[t.r[2],T.needFix,0],[t.r[3],T.val('pow',-l2),0]]}}]}},
+s38:{ic:'storm',story:1,opts:t=>{const d=S.res.done?6:has('hosp')?10:20;return [
+ {dis:!has('shel')&&t.needShel,fn:()=>{S.did=true;return [[t.r[0],T.safe,1]]}},
+ {t:has('wall')?t.oWall:t.o[1],dis:!has('wall')&&S.parts<6&&T.needParts,fn:()=>{if(has('wall'))return [[t.r[2],T.safe,1]];S.parts-=6;return [[t.r[1],T.val('parts',-6),1]]}},
+ {s:S.res.done?t.sCure:'',fn:()=>{S.hp-=d;return [[t.r[3],T.val('hp',-d),0]]}}]}},
+s40:{ic:'gauge',story:1,opts:t=>{const st=S.proj.p>0?0:S.res.done?1:advDone('radlab')?2:3;return [
+ {fn:()=>{if(st===0){S.hp+=10;addProj(5);return [[t.r[0],`${T.adv.pur} +5%`,1]]}if(st===1){S.fl.cheap=1;return [[t.r[1],t.vCheap,1]]}if(st===2){addRes(10);return [[t.r[2],`${T.adv.res} +10%`,1]]}return [[t.r[3],T.st.note,0]]}},
+ {dis:S.pow<2&&T.needPow,fn:()=>{S.pow-=2;S.tech+=1;return [[t.r[4],T.adv.techV(1),1]]}}]}},
+s43:{ic:'doc',story:1,opts:t=>[
+ {fn:()=>{if(!S.res.done){addRes(25);return [[t.r[0],`${T.adv.res} +25%`,1]]}addProj(15);return [[t.r[1],`${T.adv.pur} +15%`,1]]}},
+ {fn:()=>{upDef();return [[t.r[2],t.vDef,1]]}},
+ {dis:!S.trade&&T.needTrade,fn:()=>{S.dip.aid++;gift(2,'share');return [[t.r[3],T.st.soon,1]]}}]},
+s45:{ic:'check',story:1,opts:t=>[
+ {dis:S.food<6&&T.needFood,fn:()=>{S.food-=6;S.fl.push=1;return [[t.r[0],t.vPush,1]]}},
+ {fn:()=>{upDef();return [[t.r[1],t.vDef,1]]}},
+ {fn:()=>{S.hp+=10;return [[t.r[2],T.val('hp',10),1]]}}]},
+s48:{ic:'alarm',story:1,opts:t=>[
+ {fn:()=>{S.did=true;S.fl.brace=S.day;return [[t.r[0],t.vBrace,1]].concat(allies())}},
+ {dis:S.parts<8&&T.needParts,fn:()=>{S.parts-=8;S.ammo=Math.min(12,(S.ammo||0)+3);return [[t.r[1],t.vAmmo,1]].concat(allies())}},
+ {fn:()=>[[t.r[2],T.calm,1]].concat(allies())}]},
+s50:{ic:'sun',story:1,opts:t=>[{fn:()=>{S.hp+=10;return [[t.r[0],T.val('hp',10),1]]}}]}});
+/* ---------- 끝: 결과 화면 ---------- */
+function end(win){const E=T.end;
+ M.mode='calm';paper(true);hud(win?E.hudWin(DAYS):E.hudOver);
+ const built=Object.keys(S.rooms).length,saved=S.stat.saved,an=advN(),score=built*100+saved*200+S.stat.won*150+S.hp*5+S.day*30+an*300+S.res.p*3+S.proj.p*5;
+ const stars=!win?0:S.proj.done?3:(S.res.done||an>=3||(built>=11&&saved>=3))?2:1,ep=S.proj.done?0:S.res.done?1:2;
+ if(win)tune([523,659,784,1047,1319,1568]);
+ const row=(a,b,g)=>`<li><span>${a}</span><b class="${g?'g':''}">${b}</b></li>`;
+ const picks=S.log.filter(l=>T.ev[l.k]).map(l=>`<li><span>DAY ${l.d} · ${T.ev[l.k].h}</span><b>${(T.ev[l.k].o||[])[l.c]||l.c+1}</b></li>`).join('');
+ scr.innerHTML=`<div class="center" style="padding-top:10px">
+ <h2 class="ttl" style="font-size:clamp(38px,8vw,60px)">${win?E.h2Win(DAYS):E.h2Lose(S.day)}</h2>
+ ${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div><p class="evk ${ep?'rel':'done'}" style="font-size:16px;padding:2px 14px">${E.epN[ep]}</p>`:''}
+ <p class="sub">${win?E.ep[ep]:E.lose}</p>
+ <div class="cert"><h3 class="hw" style="font-size:30px;font-weight:700">${win?E.cert:E.certLose}</h3>
+ <ul class="rep">${row(E.captain(esc(S.name)),E.date(new Date()))}${row(E.phase,T.ph.n[phase()],1)}${row(E.rooms,`${built} / 13`,1)}${row(E.adv,`${an} / 5`,1)}${row(E.res,`${S.res.p}%`,1)}${row(E.pur,`${S.proj.p}%`,1)}${row(E.saved,E.people(saved),1)}${row(E.raids,`${S.stat.won} / ${RAIDS.length}`,1)}${row(E.runs,E.runsV(S.stat.runs,S.stat.crates))}${row(E.score,E.pts(score))}</ul>
+ ${S.rescued.length?`<p class="fine" style="margin:6px 0 0">${E.names} : ${S.rescued.map(r=>esc(r.n)).join(', ')}</p>`:''}
+ ${picks?`<details class="more" style="text-align:left"><summary>${E.picks(S.log.length)}</summary><ul class="rep">${picks}</ul></details>`:''}</div>
+ <div class="row" style="justify-content:center">${win?`<button class="yel" id="again">${E.again}</button>`:`<button class="red" id="retry">${E.retry}</button>`}<button class="ghost" id="reset">${E.reset}</button></div></div>`;
+ if($('#retry'))$('#retry').onclick=()=>{try{const v=JSON.parse(S.snap);S=migrate(Object.assign(fresh(v.name),v));snap()}catch(e){S=fresh(S.name);snap()}base()};
+ if($('#again'))$('#again').onclick=broadcast;
+ $('#reset').onclick=()=>{S=fresh(S.name);snap();levelUp(1)};
+}
 function night(){
  if(S.ns)return base();
  if(S.evd!==S.day){S.evd=S.day;S.pe=rollEvent();if(S.pe==='door')S.pg=Math.random()<.68?1:0;save()}
@@ -699,20 +949,21 @@ function night(){
  if(has('gen')){S.pow+=3;add('발전기가 돌아갔다','전기 +3',1)}
  let pw=S.pow-1;const on={};['hosp','farm','cctv'].forEach(k=>{if(S.rooms[k]){if(pw>0){pw--;on[k]=1}else add(`${RM_(k).n}에 전기가 모자라 멈췄다`,'전기 부족',0)}});
  S.pow=Math.max(0,pw);if(pw<0){S.hp-=8;add('전기가 끊겨 공기 정화기가 멈췄다','체력 -8',0)}else add('불빛과 공기 정화기를 켰다','전기 -1',1);
+ advNight(add);
  if(on.farm){S.food+=2;add('재배실에서 채소를 거뒀다','식량 +2',1)}
  if(jobs('농부')){S.food+=2*jobs('농부');add('농부가 먹을거리를 마련했다',`식량 +${2*jobs('농부')}`,1)}
  if(jobs('기술자')){S.parts+=jobs('기술자');add('기술자가 고장 난 물건을 고쳤다',`부품 +${jobs('기술자')}`,1)}
  const eat=S.people.length;if(S.food>=eat){S.food-=eat;add(`${eat}명이 저녁을 먹었다`,`식량 -${eat}`,1)}else{S.food=0;S.hp-=15;add('식량이 모자라 모두 굶주렸다','체력 -15',0)}
  let heal=5+(has('multi')?3:0)+(on.hosp?8:0)+4*jobs('의사');S.hp+=heal;add('침실에서 푹 쉬었다',`체력 +${heal}`,1);
- const Lv=lvl(),r=Math.random(),pS=Lv>1?.14+.03*Lv:0;
- if(r<pS){if(has('wall'))add('방사능 폭풍이 몰아쳤지만 강화한 차단벽이 막아 냈다','피해 없음',1);else{const d=Math.ceil((8+2*Lv)*(on.hosp?.5:1));S.hp-=d;add('방사능 폭풍이 벽 틈으로 스며들었다',`체력 -${d}`,0)}}
+ const Lv=Math.min(lvl(),6)+Math.max(0,lvl()-6)/3,r=Math.random(),pS=Lv>1?.14+.03*Lv:0;
+ if(r<pS){if(S.proj.done)add(T.adv.clean,T.safe,1);else if(has('wall'))add('방사능 폭풍이 몰아쳤지만 강화한 차단벽이 막아 냈다','피해 없음',1);else{const d=Math.ceil((8+2*Lv)*(on.hosp?.5:1));S.hp-=d;add('방사능 폭풍이 벽 틈으로 스며들었다',`체력 -${d}`,0)}}
  else if(Lv>1&&r<pS+.12){if(S.dog)add(T.dogRat[0],T.dogRat[1],1);else if(has('vault'))add('쥐가 나타났지만 비밀 창고는 안전했다','피해 없음',1);else{const d=Math.min(1+Math.floor(Lv/2),S.food);S.food-=d;add('돌연변이 쥐가 식량을 갉아 먹었다',`식량 -${d}`,0)}}
  else if(r<pS+.26){S.parts+=2;add('무전으로 버려진 보급품 위치를 알아냈다','부품 +2',1)}
  else if(Lv>1&&(S.bagx||0)<12&&r<pS+.34){S.bagx=(S.bagx||0)+3;add('엄마가 낡은 배낭을 꿰매어 더 크게 만들었다','가방 +3칸',1)}
  else add(pick(['엄마가 옛날이야기를 들려주었다','아빠와 보드게임을 했다','모두 모여 내일 계획을 세웠다','조용한 밤이었다']),'평화',1);
  if(Lv>1&&Math.random()<.1+.03*Lv){const opts=Object.keys(S.rooms).filter(k=>!['door','bed'].includes(k)&&!S.dmg[k]);if(S.dr)opts.push('#dr','#dr');if(S.tur)opts.push('#tur');
   if(opts.length){const k=pick(opts),ev=pick(T.quake);if(k==='#dr'){S.dr--;add(`${ev} ${T.drBroke}`,T.lost1,0)}else if(k==='#tur'){S.tur--;add(`${ev} ${T.turBroke}`,T.lost1,0)}else{S.dmg[k]=1;add(`${ev} ${T.broke(RM_(k).n)}`,T.needFix,0)}}}
- if(S.day%5===0&&S.day<DAYS)add(`라디오 : 내일부터 더 위험해진다. LEVEL ${Lv+1} 「${LV[Lv+1].n}」`,'경고',0);
+ if(S.day%5===0&&S.day<DAYS)add(`라디오 : 내일부터 더 위험해진다. LEVEL ${lvl()+1} 「${LV[lvl()+1].n}」`,'경고',0);
  S.hp=clamp(S.hp,0,100);S.ns=true;
  const raid=RAIDS.includes(S.day);save();
  if(S.hp<=0){S.over=true;save();return end(false)}
@@ -759,10 +1010,10 @@ document.addEventListener('keyup',e=>{if(G)G.keys[e.key]=0});
 const TC={food:'#e2553f',parts:'#8d99a6',pow:'#f2c230',bag:'#3b6fb5',med:'#f4f4f0',ammo:'#a3b35a',chip:'#3fbf9f'},TN={food:'식량',parts:'부품',pow:'전기',bag:'가방',med:'약품',ammo:'탄약',chip:'칩'};
 const MOB={sl:{hp:4,img:'SLIME',w:52,h:46,det:170,v:82,rad:14,drop:1,kb:46},rt:{hp:3,img:'RAT',w:56,h:37,det:240,v:142,rad:0,drop:1,kb:20},br:{hp:14,img:'BRUTE',w:74,h:81,det:260,v:56,rad:26,drop:2,kb:76}};
 function scav(){
- const L=lvl(),SI=SITES.find(x=>x.k===(S.site||'base')&&(x.k==='base'||S.sites[x.k]))||SITES[0],V=Object.assign({},LV[L],SI.sky?{sky:SI.sky,gnd:SI.gnd}:{},{cl:LV[L].cl+(SI.cl||0),sl:LV[L].sl+(SI.sl||0),rt:LV[L].rt+(SI.rt||0),br:LV[L].br+(SI.br||0)});M.mode='act';
+ const L=lvl(),SI=SITES.find(x=>x.k===(S.site||'base')&&(x.k==='base'||S.sites[x.k]||(x.adv&&advDone(x.adv))))||SITES[0],V=Object.assign({},LV[L],SI.sky?{sky:SI.sky,gnd:SI.gnd}:{},SI.w?{w:SI.w,h:SI.h,n:SI.n}:{},{cl:LV[L].cl+(SI.cl||0),sl:LV[L].sl+(SI.sl||0),rt:LV[L].rt+(SI.rt||0),br:LV[L].br+(SI.br||0)});M.mode='act';
  const g=startGame(`DAY ${S.day} · LEVEL ${L} ${V.n}`,L===1?'조이스틱을 밀어 걸어가요. 상자를 모아 시간 안에 입구로 돌아와요.':'조이스틱으로 걸으면 지도가 따라 움직여요. 작은 지도를 보고 초록 구름과 돌연변이를 피해요.');
  if(SI.k!=='base')hud(`DAY ${S.day} · LEVEL ${L} · ${SI.n}`);g.SI=SI;g.L=L;g.V=V;g.ww=V.w;g.wh=V.h;g.hx=70;g.hy=V.h-76;g.x=g.hx;g.y=g.hy;g.camx=0;g.camy=V.h-H;g.px=g.hx;g.py=g.hy-g.camy;g.kb=true;
- g.time=g.max=30+(L-1)*3+(has('lift')?5:0)+(has('plan')?5:0);g.rad=0;g.bag={food:0,parts:0,pow:0,med:0,ammo:0,chip:0};g.cap=bagCap();g.full=0;g.gb=[];g.gcd=0;g.shots=GUNS[S.gun||0]?GUNS[S.gun].sh:0;g.killed=0;g.bagFound=0;g.left=false;g.face=1;g.hitT=0;g.tick=0;g.walk=0;
+ g.time=g.max=(SI.adv?12:0)+30+(L-1)*3+(has('lift')?5:0)+(has('plan')?5:0);g.rad=0;g.bag={food:0,parts:0,pow:0,med:0,ammo:0,chip:0,tech:0};g.cap=bagCap();g.full=0;g.gb=[];g.gcd=0;g.shots=GUNS[S.gun||0]?GUNS[S.gun].sh:0;g.killed=0;g.bagFound=0;g.left=false;g.face=1;g.hitT=0;g.tick=0;g.walk=0;
  const far=(x,y)=>Math.hypot(x-g.hx,y-g.hy),spot=min=>{let x,y,n=0;do{x=rand(60,V.w-40);y=rand(120,V.h-40)}while(far(x,y)<min&&n++<40);return [x,y]};
  g.items=[];const put=(x,y,t)=>g.items.push({x,y,t,v:far(x,y)>1050?3:far(x,y)>560?2:1,ph:rand(0,6)});
  for(let i=0,n=7+L+(has('plan')?2:0)+Math.floor(rand(0,3));i<n;i++){const [x,y]=spot(150),r=Math.random();put(x,y,r<.47?'food':r<.85?'parts':'pow')}
@@ -771,10 +1022,10 @@ function scav(){
  if(L>=2)mark('food','마트',V.w-170,170);
  if(L>=3)mark('parts','공장',V.w*.46,V.h>480?V.h-330:170);
  if(L>=4)mark('pow','발전소',V.w-200,V.h-210);
- if(SI.loot){mark(SI.loot,SI.n,V.w-190,V.h>480?Math.round(V.h*.45):300);for(let i=0,n=2+Math.floor(L/2);i<n;i++){const [x,y]=spot(380);g.items.push({x,y,t:SI.loot,v:1,ph:rand(0,6)})}}
+ if(SI.loot){mark(SI.loot,SI.n,V.w-190,V.h>480?Math.round(V.h*.45):300);for(let i=0,n=SI.adv?1:2+Math.floor(L/2);i<n;i++){const [x,y]=spot(380);g.items.push({x,y,t:SI.loot,v:1,ph:rand(0,6)})}}
  g.rel=null;{const rp=REL.filter(k=>!(S.rels||{})[k]);if(S.day>=2&&rp.length&&(Math.random()<.5||(S.day>=3&&!Object.keys(S.rels||{}).length))){const [x,y]=spot(Math.min(420,V.w*.5));g.items.push({x,y,t:'rel',k:pick(rp),v:0,ph:rand(0,6)})}}
  if(S.cache){const cx=Math.round(V.w*.7),cy=Math.round(V.h*.5);mark('parts',T.cacheName,cx,cy);put(cx-27,cy+104,'food');put(cx+27,cy+104,'food');g.cacheUsed=true}
- g.clouds=[];for(let i=0;i<V.cl;i++){const [x,y]=spot(260);g.clouds.push({x,y,r:rand(44,60+L*3),vx:rand(-1,1)*(18+L*4),vy:rand(-1,1)*(13+L*3),ph:rand(0,6)})}
+ const Lc=Math.min(L,6)+Math.max(0,L-6)*.4;g.clouds=[];for(let i=0;i<V.cl;i++){const [x,y]=spot(260);g.clouds.push({x,y,r:rand(44,60+Lc*3),vx:rand(-1,1)*(18+Lc*4),vy:rand(-1,1)*(13+Lc*3),ph:rand(0,6)})}
  g.small=L===1&&SI.k==='base'?clamp(S.day-1,0,4):0;for(let i=0;i<g.small;i++){const [x,y]=spot(230);g.clouds.push({x,y,r:rand(26,32),vx:rand(-1,1)*9,vy:rand(-1,1)*7,ph:rand(0,6)})}
  g.mobs=[];[['sl',V.sl],['rt',V.rt],['br',V.br]].forEach(([type,n])=>{for(let i=0;i<n;i++){const [x,y]=spot(340),[hx,hy]=spot(240);g.mobs.push({type,x,y,hx,hy,ph:rand(0,6),flee:0,dir:-1})}});
  (L>=4?(g.guard||[]).slice(0,1):[]).forEach(([x,y],i)=>g.mobs.push({type:'sl',x,y,hx:x,hy:y,ph:rand(0,6),flee:0,dir:-1,home:[x,y]}));
@@ -789,12 +1040,12 @@ function scavEnd(g,why){if(g.over)return;g.over=true;const home=why==='home',k=h
  const hpLoss=Math.round(g.rad/10*(has('hosp')&&S.pow>0?.5:1))+(why==='rad'?15:0);
  const joined=home&&g.sur&&g.sur.got?{n:pick(NAMES.filter(x=>!S.people.some(p=>p.n===x))),j:pick(JOBS)[0]}:null;
  banner(g,home?'무사 귀환!':why==='rad'?'방사능 위험!':'시간 초과!',home?'':'허둥지둥 돌아오느라 짐의 절반을 잃었다');home?tune([523,659,784,1047]):beep(140,.4,'sawtooth');
- S.food+=got.food;S.parts+=got.parts;S.pow+=got.pow;const sp={};['med','ammo','chip'].forEach(t=>sp[t]=Math.floor(g.bag[t]*k));g.spg=sp;S.ammo=Math.min(12,(S.ammo||0)+sp.ammo);S.chips=(S.chips||0)+sp.chip;S.hp=clamp(S.hp-hpLoss+sp.med*5,0,100);S.did=true;S.stat.runs++;S.stat.crates+=got.food+got.parts+got.pow;
- if(home&&g.rel)S.pr=g.rel;if(g.cacheUsed)S.cache=0;if(joined){S.people.push(joined);S.stat.saved++}save();
+ S.food+=got.food;S.parts+=got.parts;S.pow+=got.pow;const sp={};['med','ammo','chip','tech'].forEach(t=>sp[t]=Math.floor(g.bag[t]*k));g.spg=sp;S.ammo=Math.min(12,(S.ammo||0)+sp.ammo);S.chips=(S.chips||0)+sp.chip;S.tech+=sp.tech||0;S.hp=clamp(S.hp-hpLoss+sp.med*5,0,100);S.did=true;S.stat.runs++;S.stat.crates+=got.food+got.parts+got.pow;
+ if(home&&g.rel)S.pr=g.rel;if(g.cacheUsed)S.cache=0;if(joined)addPerson(joined,'scav');save();
  setTimeout(()=>{if(g!==G)return;if(S.hp<=0){S.over=true;save();return end(false)}
   paper(true);hud(`DAY ${S.day} · 탐험 결과`);
   scr.innerHTML=`${statBar()}<h2 class="big hw" style="position:relative;margin-top:10px">${home?'무사 귀환!':why==='rad'?'방사능에 쓰러질 뻔했다':'시간이 모자랐다'}</h2>
-  <ul class="rep"><li><span>식량 상자</span><b class="g">+${got.food}</b></li><li><span>부품 상자</span><b class="g">+${got.parts}</b></li><li><span>전기 배터리</span><b class="g">+${got.pow}</b></li>${['med','ammo','chip'].filter(t=>g.spg[t]).map(t=>`<li><span>${T.sp[t][0]}</span><b class="g">${T.sp[t][1]}${g.spg[t]*T.sp[t][2]}</b></li>`).join('')}
+  <ul class="rep"><li><span>식량 상자</span><b class="g">+${got.food}</b></li><li><span>부품 상자</span><b class="g">+${got.parts}</b></li><li><span>전기 배터리</span><b class="g">+${got.pow}</b></li>${['med','ammo','chip','tech'].filter(t=>g.spg[t]).map(t=>`<li><span>${T.sp[t][0]}</span><b class="g">${T.sp[t][1]}${g.spg[t]*T.sp[t][2]}</b></li>`).join('')}
   ${g.rel?`<li><span>${home?T.relGot(T.rel[g.rel]):T.relLost(T.rel[g.rel])}</span><b class="${home?'g':'r'}">${home?T.relTonight:T.relNext}</b></li>`:''}${g.killed?`<li><span>${GUNS[S.gun].n}로 물리친 돌연변이</span><b class="g">${g.killed}마리</b></li>`:''}${g.bagFound?`<li><span>큰 배낭을 찾았다</span><b class="g">가방 +${g.bagFound*3}칸</b></li>`:''}
   <li><span>쬔 방사능 ${Math.round(g.rad)}%</span><b class="${hpLoss?'r':'g'}">체력 -${hpLoss}</b></li>
   ${joined?`<li><span>생존자 ${joined.n}을(를) 구했다! 직업은 ${joined.j} (${JOBS.find(j=>j[0]===joined.j)[1]})</span><b class="g">식구 +1</b></li>`:g.sur&&g.sur.got?'<li><span>생존자와 함께 돌아오지 못했다</span><b class="r">다음 기회에</b></li>':''}</ul>
@@ -898,10 +1149,10 @@ const ET={a:{hp:2,v:56,img:'SLIME',w:56,h:49,leak:10,pt:10},b:{hp:1,v:120,img:'R
 function defense(r){
  M.mode='act';const arms=has('arms'),last=r>=RAIDS.length;
  const g=startGame(`DAY ${S.day} · 기지 방어전 ${r} / ${RAIDS.length}`,'조이스틱을 위아래로 밀어요. 공격은 저절로 나가요.',(arms||S.ammo)?`<button class="red" id="mis">미사일 ${(arms?3:0)+(S.ammo||0)}</button>`:'');
- g.x=104;g.y=g.py=260;g.r=r;g.door=g.dmax=100+25*(S.dr||0);g.en=[];g.bul=[];g.sp=[];g.q=[];g.fire=.6;g.spT=1.6;g.kills=0;g.dmg=arms?2:1;g.mis=(arms?3:0)+(S.ammo||0);g.slow=(has('cctv')&&S.pow>0?.8:1)*(1+.1*(r-1));
- for(let i=0,n=12+r*9;i<n;i++){const x=Math.random();g.q.push(x<.5?'a':x<.74?'b':r<2?'a':x<.86?'d':'c')}
- if(r===3)g.q.splice(Math.floor(g.q.length*.7),0,'mini');if(last){g.q.splice(Math.floor(g.q.length*.5),0,'mini');g.q.push('boss')}g.total=g.q.length;
- g.tur=[];for(let i=0,n=guards()+(S.tur||0);i<n;i++)g.tur.push({y:140+i*(260/Math.max(1,n-1)),cool:rand(.3,1)});if(g.tur.length===1)g.tur[0].y=270;
+ g.x=104;g.y=g.py=260;g.r=r;g.door=g.dmax=100+25*(S.dr||0)+(S.fl.brace===S.day?50:0);g.en=[];g.bul=[];g.sp=[];g.q=[];g.fire=.6;g.spT=1.6;g.kills=0;g.dmg=arms?2:1;g.mis=(arms?3:0)+(S.ammo||0);g.slow=(has('cctv')&&S.pow>0?.8:1)*(1+.1*(Math.min(r,5)-1)+.04*Math.max(0,r-5));
+ for(let i=0,n=12+Math.min(r,5)*9+Math.max(0,r-5)*5;i<n;i++){const x=Math.random();g.q.push(x<.5?'a':x<.74?'b':r<2?'a':x<.86?'d':'c')}
+ if(r===3||(r>=5&&!last))g.q.splice(Math.floor(g.q.length*.7),0,'mini');if(r>=7)g.q.splice(Math.floor(g.q.length*.35),0,'mini');if(last){g.q.splice(Math.floor(g.q.length*.5),0,'mini');g.q.push('boss')}g.total=g.q.length;
+ g.tur=[];for(let i=0,n=guards()+(S.tur||0)+(last&&S.fl.allies||0);i<n;i++)g.tur.push({y:140+i*(260/Math.max(1,n-1)),cool:rand(.3,1)});if(g.tur.length===1)g.tur[0].y=270;
  g.missile=()=>{if(g.over||!g.mis)return;g.mis--;const b=$('#mis');if(b){b.textContent=`미사일 ${g.mis}`;b.disabled=!g.mis}g.shake=.5;banner(g,'미사일 발사!');tune([196,147,98]);g.en.forEach(e=>{boom(g,e.x,e.y,18,['#ffb347','#e2553f','#fff'],220);dhit(g,e,20)})};
  if($('#mis'))$('#mis').onclick=g.missile;
  g.update=defUpdate;g.draw=defDraw;banner(g,last?'마지막 습격!':`${r}번째 습격!`,r>=2?'침 뱉는 주황 돌연변이를 먼저 잡아라':'돌연변이 무리가 몰려온다');
@@ -972,7 +1223,7 @@ function levelUp(L){
  M.mode='calm';paper(true);hud(`LEVEL ${L}`);const V=LV[L];tune([392,523,659,784]);
  scr.innerHTML=`<div class="center" style="padding-top:14px"><div class="note">DAY ${S.day}<small>${DAYS}일 가운데</small></div>
  <h2 class="ttl" style="font-size:clamp(46px,10vw,76px)"><u>LEVEL ${L}</u></h2><h3 class="big hw">${V.n}</h3><p class="sub">${V.d}</p>${L===2?`<p class="sub"><b>${T.newUp}</b></p>`:''}${SITES.find(x=>x.lv===L&&x.cost)?`<p class="sub"><b>${T.newSite(SITES.find(x=>x.lv===L).n)}</b></p>`:''}
- <div class="lvmap" aria-hidden="true">${LV.slice(1).map((v,i)=>`<i class="${i+1===L?'on':i+1<L?'was':''}" style="width:${v.w/15}px;height:${v.h/15}px"><b>${i+1}</b></i>`).join('')}</div>
+ ${phaseBlock()}<div class="lvmap" aria-hidden="true">${LV.slice(1).map((v,i)=>`<i class="${i+1===L?'on':i+1<L?'was':''}" style="width:${Math.max(30,v.w/24)}px;height:${Math.max(26,v.h/24)}px"><b>${i+1}</b></i>`).join('')}</div>
  <p class="fine">탐험 지도 크기 ${V.w} × ${V.h}${L>1?' · 지도가 넓어졌어요':''}${L===1?' · 습격은 DAY 10부터 시작돼요':''}</p>
  <div class="row" style="justify-content:center"><button class="red" id="lv">기지로</button></div></div>`;
  $('#lv').onclick=base;
@@ -984,7 +1235,7 @@ function broadcast(){
  try{if(!TTS&&window.claude&&window.claude.use)window.claude.use('tts').then(t=>{TTS=t},()=>{})}catch(e){}
  try{if(!TTS&&!(window.claude&&window.claude.use)&&window.speechSynthesis)TTS={speak:(t,o)=>new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=(o&&o.rate)||1;u.onend=u.onerror=()=>r();speechSynthesis.cancel();speechSynthesis.speak(u)}),stop:()=>{speechSynthesis.cancel();return Promise.resolve()}}}catch(e){}
  scr.innerHTML=`<div class="radio"><svg viewBox="0 0 300 190" role="img" aria-label="낡은 라디오"><path d="M224 44L262 6" stroke="#bfc6cc" stroke-width="5" stroke-linecap="round"/><circle cx="263" cy="5" r="5" fill="#d23b3b"/><rect x="20" y="40" width="260" height="140" rx="18" fill="#3d4b3a" stroke="#1f281d" stroke-width="5"/><rect x="36" y="56" width="120" height="108" rx="10" fill="#222"/><g stroke="#59636c" stroke-width="5" stroke-linecap="round"><path d="M50 74h92M50 90h92M50 106h92M50 122h92M50 138h92M50 154h92"/></g><rect x="172" y="56" width="92" height="40" rx="6" fill="#fdf6c8"/><path d="M180 86h76M190 78v8M206 74v12M222 78v8M238 74v12" stroke="#222" stroke-width="2"/><path id="ndl" d="M214 60v32" stroke="#d23b3b" stroke-width="3"/><circle cx="196" cy="134" r="20" fill="#8d99a6" stroke="#222" stroke-width="4"/><path d="M196 134l10-12" stroke="#222" stroke-width="4" stroke-linecap="round"/><circle cx="244" cy="134" r="12" fill="#8d99a6" stroke="#222" stroke-width="4"/><circle id="led" cx="250" cy="108" r="5" fill="#5a1f1f"/></svg>
- <div class="wave" id="wv">${'<i></i>'.repeat(14)}</div><p class="bc" id="bc">어둠 속에서 라디오 불빛이 깜빡인다. 30일 만에 신호가 잡혔다.</p>
+ <div class="wave" id="wv">${'<i></i>'.repeat(14)}</div><p class="bc" id="bc">어둠 속에서 라디오 불빛이 깜빡인다. 50일 만에 신호가 잡혔다.</p>
  <div class="row" style="justify-content:center"><button class="yel" id="ron">라디오 켜기</button><button class="ghost" id="roff" hidden>방송 끄기</button><button class="red" id="exit" disabled>문을 열고 밖으로 나가기</button></div></div>`;
  let timer=null;
  $('#ron').onclick=()=>{clearInterval(timer);$('#wv').classList.add('on');$('#led').setAttribute('fill','#ff4d3d');
@@ -998,10 +1249,10 @@ function broadcast(){
 }
 function exitScene(){
  if(M.gain)M.gain.gain.value=.7;M.mode='calm';
- const g=startGame('둠스데이가 끝났다','30일 만에 문이 열린다.','<button class="ghost" id="skip" style="min-height:40px;font-size:15px;padding:6px 12px">건너뛰기</button>',true);
+ const g=startGame('둠스데이가 끝났다','50일 만에 문이 열린다.','<button class="ghost" id="skip" style="min-height:40px;font-size:15px;padding:6px 12px">건너뛰기</button>',true);
  const n=Math.min(8,S.people.length);tune([262,330,392]);
  $('#skip').onclick=()=>{g.over=true;end(true)};
- g.update=(g,dt)=>{if(g.t>2.3&&!g.b1){g.b1=1;banner(g,'둠스데이 끝!','30일 만에 보는 하늘');tune([523,659,784,1047,1319])}
+ g.update=(g,dt)=>{if(g.t>2.3&&!g.b1){g.b1=1;banner(g,'둠스데이 끝!','50일 만에 보는 하늘');tune([523,659,784,1047,1319])}
   if(g.t>3&&Math.random()<dt*4)boom(g,rand(60,660),rand(60,220),14,['#ffd84d','#fff','#6fc3ff','#3fbf5f'],160);
   if(g.t>9){g.over=true;end(true)}};
  g.draw=g=>{const c=g.c,t=g.t,o=clamp((t-.6)/1.6,0,1);
@@ -1020,25 +1271,8 @@ function exitScene(){
 }
 
 /* ---------- 끝 ---------- */
-function end(win){
- M.mode='calm';paper(true);hud(win?'30일 생존 성공!':'게임 오버');
- const built=Object.keys(S.rooms).length,saved=S.stat.saved,score=built*100+saved*200+S.stat.won*150+S.hp*5+S.day*30;
- const stars=!win?0:(built>=11&&saved>=3?3:built>=8?2:1);
- if(win)tune([523,659,784,1047,1319,1568]);
- const d=new Date(),ds=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
- scr.innerHTML=`<div class="center" style="padding-top:10px">
- <h2 class="ttl" style="font-size:clamp(38px,8vw,60px)">${win?'<u>30일</u> 생존 성공!':`DAY ${S.day}에서 쓰러졌다`}</h2>
- ${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div>`:''}
- <p class="sub">${win?'라디오 방송대로 둠스데이가 끝났다. 기지 문을 열자 새벽빛이 들어왔고, 가족과 생존자들이 모두 함께 지상으로 올라갔다.':'괜찮아. 대장은 실패에서 배우는 법. 이날 아침으로 돌아가 다시 해 보자.'}</p>
- <div class="cert"><h3 class="hw" style="font-size:30px;font-weight:700">${win?'생존 대장 기록':'지금까지의 기록'}</h3>
- <ul class="rep"><li><span>${esc(S.name)} 대장</span><b>${ds}</b></li><li><span>지은 방</span><b class="g">${built} / 13</b></li><li><span>구한 생존자</span><b class="g">${saved}명</b></li><li><span>막아 낸 습격</span><b class="g">${S.stat.won} / ${RAIDS.length}</b></li><li><span>탐험 횟수와 모은 상자</span><b>${S.stat.runs}번 · ${S.stat.crates}개</b></li><li><span>점수</span><b>${score}점</b></li></ul></div>
- <div class="row" style="justify-content:center">${win?'<button class="yel" id="again">방송 다시 듣기</button>':'<button class="red" id="retry">이날 아침부터 다시</button>'}<button class="ghost" id="reset">DAY 1부터 새로</button></div></div>`;
- if($('#retry'))$('#retry').onclick=()=>{try{const v=JSON.parse(S.snap);S=Object.assign(fresh(v.name),v);snap()}catch(e){S=fresh(S.name);snap()}base()};
- if($('#again'))$('#again').onclick=broadcast;
- $('#reset').onclick=()=>{S=fresh(S.name);snap();levelUp(1)};
-}
 Object.assign(T,{introHud:'그날, 둠스데이',introTip:'이야기가 끝나면 기지로 들어가요.',skip:'건너뛰기',alert:'긴급 경보',introBan:['DAY 1','벙커 생활 시작'],watch:'오프닝 영상 다시 보기',
- cap:['평화로운 어느 날 오후였다.','위이잉! 긴급 경보! 핵미사일이 날아오고 있습니다!','"벙커로 뛰어!" 가족은 뒤뜰의 비밀 문으로 달렸다.','쾅! 지구 곳곳에서 핵폭탄이 터졌다.','하늘은 방사능 먼지로 뒤덮였다.','땅속에는 구덩이와 침실 하나뿐. 이제 30일을 버텨야 한다!'],
+ cap:['평화로운 어느 날 오후였다.','위이잉! 긴급 경보! 핵미사일이 날아오고 있습니다!','"벙커로 뛰어!" 가족은 뒤뜰의 비밀 문으로 달렸다.','쾅! 지구 곳곳에서 핵폭탄이 터졌다.','하늘은 방사능 먼지로 뒤덮였다.','땅속에는 구덩이와 침실 하나뿐. 이제 50일을 버텨야 한다!'],
  sceneAria:'지하 기지 단면도. 방을 누르면 짓거나 고칠 수 있어요.',fixShort:c=>`수리 ${c}`,radN:n=>`작은 방사능 구름 ${n}개`,tipRad:'조이스틱을 밀어 걸어가요. 초록 방사능 구름을 피해 상자를 모으고 시간 안에 입구로 돌아와요.'});
 Object.assign(T,{rn:{food:'식량',parts:'부품',pow:'전기',hp:'체력'},val:(k,n)=>`${T.rn[k]} ${n<0?'-':'+'}${Math.abs(n)}`,amt:(k,n)=>`${T.rn[k]} ${n}`,
  evHud:d=>`DAY ${d}의 밤 · 돌발 상황`,evTag:'돌발 상황',evRel:'특별한 발견',evDone:'결과',evNext:'밤사이 보고서 보기',calm:'평화',safe:'피해 없음',fam1:'식구 +1',tradeOn:'교역 가능',
@@ -1070,6 +1304,65 @@ Object.assign(T,{rn:{food:'식량',parts:'부품',pow:'전기',hp:'체력'},val:
   rel_teddy:{h:'곰 인형',p:'흙 묻은 곰 인형을 주웠다. 누군가 아끼던 인형 같다.',o:['깨끗이 빨아 침실에 둔다','무전으로 주인을 찾아 준다'],s:['','착한 일을 하면 좋은 일이 생겨요'],good:'착한 일',
    r:['곰 인형을 침실에 두었다. 잠이 솔솔 온다','무전으로 인형 주인을 찾았다. 모레 데리러 온다고 한다']}}});
 TC.rel='#ffd84d';
+Object.assign(T,{verName:'The New Era',v2go:'30일을 버틴 기록이 있어요. 이어서 50일까지 도전할 수 있어요.',toBase:'기지로',needPow:'전기가 모자라요',
+ stHud:d=>`DAY ${d}의 아침 · 새 소식`,stTag:'오늘의 소식',
+ ph:{n:['','생존 단계','발전 단계','미래 개척 단계'],short:['','생존','발전','미래 개척'],range:['','DAY 1~15','DAY 16~25','DAY 26~50'],tl:'50일 진행 표시',start:n=>`${n} 시작!`,
+  d:['','기본 시설을 짓고 식량과 전기를 모아 가족을 지켜요.','시설을 강화하고, 생존자를 맞이하고, 더 먼 곳을 탐험해요.','고급 시설을 짓고 연구해서 지상을 되살리는 큰 계획을 시작해요.'],
+  new2:['문 보강을 6단계, 자동 포탑을 4대까지 늘릴 수 있어요.','군부대와 연구소 같은 먼 탐험 장소가 열려요.','생존자를 더 모아 두면 26일부터 시작되는 큰 공사가 빨라져요.'],
+  new3:['기지 그림 위의 「지하 2층」을 눌러 고급 시설 5곳을 지어요.','고급 시설은 며칠에 걸쳐 지어요. 전기가 모자라거나 발전기가 고장 나면 공사가 멈춰요.','방사능 연구를 마치면 「대형 환경 정화시설」로 지상을 되살릴 수 있어요.']},
+ fl:['지하 1층','지하 2층'],
+ adv:{n:{megafarm:'대형 지하 농장',radlab:'방사능 연구소',comms:'광역 통신센터',garage:'탐사 차량 정비소',purifier:'대형 환경 정화시설'},
+  e:{megafarm:'넓은 밭에서 곡식과 채소를 길러요. 매일 식량 +4, 농부 한 명마다 +2 더. 함께 살 수 있는 사람 +2.',radlab:'방사능 치료와 환경 정화 기술을 연구해요. 매일 전기 1을 쓰고, 의사가 많을수록 빨라요.',comms:'멀리서 오는 무전 신호를 모아요. 신호가 100%가 되면 새 생존자나 다른 쉘터를 찾아요. 매일 전기 1.',garage:'탐사 차량을 만들고 고쳐요. 차를 타고 먼 곳까지 탐험해 희귀 기술 부품을 찾아요.',purifier:'지상의 방사능을 걸러 내는 마지막 큰 계획이에요. 매일 전기 3을 쓰고, 기술자가 많을수록 빨라요.'},
+  days:d=>`공사 ${d}일`,pwDay:p=>`공사하는 동안 매일 전기 ${p}`,jobNeed:(j,n)=>n?`${j} ${n}명이 맡아요`:`${j}가 없어 가족이 대신 지어요 (속도 절반)`,
+  start:'착공하기',needRes:'방사능 연구를 마쳐야 지을 수 있어요.',full:n=>`지금은 한꺼번에 ${n}곳만 지을 수 있어요. 기술자가 2명이면 2곳을 지을 수 있어요.`,
+  building:'공사 중',left:d=>`앞으로 약 ${d}일 남았어요.`,paused:'공사 중단',pillPow:'중단 · 전기 부족',pillGen:'중단 · 발전기 고장',pauseGenS:'발전기 창고가 고장 나서 공사가 멈췄어요. 지하 1층에서 발전기를 고치면 밤에 다시 시작해요.',pausePowS:p=>`전기가 모자라 공사가 멈췄어요. 전기가 ${p} 이상 모이면 밤에 다시 시작해요.`,
+  pauseGen:n=>`발전기 고장으로 ${n} 공사가 멈췄다`,pausePow:(n,p)=>`전기가 모자라 ${n} 공사가 멈췄다 (전기 ${p} 필요)`,buildL:(n,x)=>`${n} 공사가 진행됐다${x}`,noJob:j=>` (${j}가 없어 느림)`,doneL:n=>`${n} 완공!`,done:'완공',
+  farmL:'대형 지하 농장에서 곡식을 거뒀다',res:'연구',pur:'정화',resL:t=>t?`연구소에서 희귀 기술 부품 ${t}개를 분석했다`:'연구소에서 방사능 연구를 이어 갔다',resDone:'방사능 연구 완료! 대형 환경 정화시설을 지을 수 있다',unlock:'새 시설',resNoPow:'전기가 모자라 연구가 멈췄다',cure:'연구로 만든 치료제를 나눠 먹었다',
+  purL:t=>t?`정화시설에 희귀 기술 부품 ${t}개를 달았다`:'정화시설이 지상의 공기를 걸러 냈다',purDone:'지상 정화 완료! 방사능 수치가 안전해졌다',purNoPow:'전기가 모자라 정화시설이 멈췄다',clean:'방사능 폭풍이 일었지만 정화된 공기가 막아 냈다',
+  sigL:'통신센터가 먼 신호를 모으고 있다',sig:'신호',sigNoPow:'전기가 모자라 통신센터가 멈췄다',found:(n,j)=>`통신센터가 생존자 ${n}을(를) 기지로 안내했다. 직업은 ${j}`,shel:n=>`통신센터가 「${n}」을(를) 찾았다. 인사로 물자를 받았다`,sup:'통신센터가 버려진 보급품 위치를 알아냈다',tradeOpen:'통신센터 덕분에 햇살 쉘터와 연결됐다',
+  sh:{river:'강변 쉘터',ridge:'산마루 쉘터',light:'등대 쉘터'},
+  carHp:n=>`탐사 차량 상태 ${n} / 3 (먼 곳에 한 번 다녀올 때마다 1씩 줄어요)`,carFix:c=>`차량 수리 (부품 ${c})`,carOk:'차량이 멀쩡해요',carBroke:'차량 수리 필요',noFuel:f=>`전기 ${f} 필요`,drive:f=>`차로 출발 · 전기 ${f}`,needGarage:'탐사 차량 정비소가 있어야 갈 수 있어요',lab30:'차량으로 비밀 연구시설의 자료를 실어 왔다',techV:n=>`기술 부품 +${n}`,
+  out:f=>`지금 생산량 : 매일 식량 +${f}`,resNow:p=>`연구 진행 ${p}%`,purNow:p=>`정화 진행 ${p}%`,sigNow:p=>`신호 ${p}%`,shFound:s=>`찾은 쉘터 : ${s}`,tech:n=>`희귀 기술 부품 ${n}개 (밤마다 2개씩 써요)`,
+  board:'미래 개척 현황',bAdv:'고급 시설',lock:'연구 필요',costL:(c,d)=>`부품 ${c} · ${d}일`,
+  hintStart:n=>`지하 2층에서 「${n}」을(를) 착공할 수 있어요.`,hintPause:'공사가 멈춰 있어요. 지하 2층에서 까닭을 확인해요.',hintGo:'부품을 모아 지하 2층에 고급 시설을 지어요.',hintBuilding:(n,p)=>`「${n}」 공사 중 (${p}%). 밤마다 조금씩 지어져요. 탐험으로 전기를 챙겨요.`,hintPurify:p=>`지상 정화 중 (${p}%). 밤마다 전기 3이 필요해요. 탐험으로 전기를 모아요.`,hintResearch:p=>`방사능 연구 중 (${p}%). 연구가 끝나면 정화시설을 지을 수 있어요.`,hintAllDone:'지상 정화를 마쳤어요! 50일까지 기지를 지켜요.',hintLowPow:'전기가 모자라 연구와 정화가 멈춰요. 교역에서 부품을 전기로 바꿔요.',info:(a,r,p)=>`고급 시설 ${a} / 5 · 연구 ${r}% · 정화 ${p}%`},
+ st:{bond:'새 인연',note:'기록해 둠',soon:'곧 소식이 온다',tomorrow:'내일 복구',fixed:'복구 완료',needRadio:'무전 연결(교역이나 통신센터)이 필요해요',allies:'도움을 받았던 사람들이 함께 싸우러 왔다',alliesV:n=>`아군 포탑 +${n}`},
+ end:{hudWin:d=>`${d}일 생존 성공!`,hudOver:'게임 오버',h2Win:d=>`<u>${d}일</u> 생존 성공!`,h2Lose:d=>`DAY ${d}에서 쓰러졌다`,
+  epN:['지상 복귀','희망의 씨앗','버텨 낸 사람들'],
+  ep:['라디오 방송대로 둠스데이가 끝났다. 정화시설이 되살린 맑은 공기 속으로, 가족과 생존자들이 모두 함께 걸어 나갔다. 이제 지상에 새 마을을 지을 차례다.','라디오 방송대로 둠스데이가 끝났다. 기지 문을 열자 새벽빛이 들어왔다. 연구소의 기술이 있으니 지상을 되살릴 날도 멀지 않았다.','라디오 방송대로 둠스데이가 끝났다. 기지 문을 열자 새벽빛이 들어왔고, 가족과 생존자들이 모두 함께 지상으로 올라갔다.'],
+  lose:'괜찮아. 대장은 실패에서 배우는 법. 이날 아침으로 돌아가 다시 해 보자.',cert:'생존 대장 기록',certLose:'지금까지의 기록',captain:n=>`${n} 대장`,date:d=>`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`,
+  phase:'도달한 단계',rooms:'지은 방',adv:'고급 시설',res:'방사능 연구',pur:'지상 정화',saved:'구한 생존자',people:n=>`${n}명`,raids:'막아 낸 습격',runs:'탐험 횟수와 모은 상자',runsV:(r,c)=>`${r}번 · ${c}개`,score:'점수',pts:s=>`${s}점`,names:'함께한 생존자',picks:n=>`내가 내린 선택 ${n}개`,again:'방송 다시 듣기',retry:'이날 아침부터 다시',reset:'DAY 1부터 새로'}});
+Object.assign(T.gf,{surv:(n,j)=>`무전 안내를 받은 생존자 ${n}이(가) 도착했다. 직업은 ${j}`,survFull:'자리가 없어 생존자들은 인사만 하고 선물을 두고 떠났다',ref:'난민들이 고맙다며 모아 온 부품을 보내왔다',genfix:'기술자가 밤새 발전기를 고쳤다',share:'기술 자료를 나눠 받은 쉘터들이 선물을 보내왔다'});
+Object.assign(T.ev,{
+ s25:{h:'정체불명의 장거리 무전',p:'치직… "…여기는… 동쪽 끝… 살아 있는 사람이… 있다면 응답 바람…" 햇살 쉘터도 모르는 아주 먼 곳의 신호다. 세상이 생각보다 넓게 살아남았다.',o:['응답 신호를 보낸다','주파수만 적어 둔다','함정일지 모른다. 무시한다'],s:['누군가와 이어질 수 있어요','통신센터를 지으면 도움이 돼요',''],
+  r:['신호를 보냈다. 희미하게 "고맙다… 다시 연락하겠다"는 말이 들렸다','주파수를 수첩에 적어 두었다','무전기를 껐다. 조심해서 나쁠 건 없다']},
+ s28:{h:'폐허에서 새로운 생존자 발견',p:()=>S.fl.far?'탐험대가 무너진 지하철역에서 사람들을 찾았다. 사흘 전 무전을 보냈던 바로 그 사람들이다! "응답해 줘서 여기까지 버텼어요."':'탐험대가 무너진 지하철역에서 사람의 흔적을 발견했다. 누군가 아직 살아 있다.',o:['구조대를 보낸다 (식량 3)','무전으로 기지 위치를 알려 준다','식량이 빠듯하다. 지나친다'],s:['바로 데려올 수 있어요','이틀 뒤에 도착해요',''],
+  r:{join:(n,j)=>`${n}을(를) 구했다! 직업은 ${j}`,fullGift:'자리가 없어 데려오지 못했지만 고맙다며 부품을 받았다',search:'찾아 헤매느라 방사능을 쬐었다',guide:'무전으로 길을 알려 주었다. 이틀쯤 걸린다고 한다',pass:'발길을 돌렸다. 마음이 무겁다'}},
+ s30:{h:'비밀 연구시설 발견',p:'지도에 없는 지하 연구시설을 찾았다. 문에는 방사능 표지가 붙어 있고, 안에는 연구 자료가 그대로 남아 있다.',o:['들어가서 자료를 가져온다','표시만 해 두고 차량이 생기면 다시 온다','위험하다. 입구를 막아 둔다'],sSafe:'병원이나 연구소가 있어 안전해요',sRisk:'방사능을 쬘 수 있어요',sLater:'탐사 차량 정비소를 지으면 기술 부품을 얻어요',
+  r:['연구 자료를 한가득 가져왔다','자료를 꺼내다 방사능을 쬐었다','지도에 위치를 표시해 두었다','입구를 막고 주변의 고철을 챙겼다']},
+ s33:{h:'난민들의 구조 요청',p:'스무 명 남짓한 난민이 기지 근처에서 도움을 청한다. "아이들이 며칠째 굶었어요."',o:['기지에 받아들인다','식량을 지원한다','미안하지만 거절한다'],sMf:'대형 지하 농장 덕분에 식량 걱정이 없어요',sSun:'전에 도운 햇살 쉘터가 식량을 보태 줘요',full:'기지에 자리가 없어요',
+  r:{join:(n,j)=>`${n}이(가) 새 식구가 되었다. 직업은 ${j}`,fullGift:'남은 사람들은 다른 쉘터로 떠나며 부품을 나눠 주었다',aid:'난민들에게 식량을 나눠 주었다. 모두 눈물을 글썽였다',no:'난민들은 말없이 떠났다'}},
+ s35:{h:'발전 시설 대규모 고장',p:'쾅! 발전기 창고에서 연기가 난다. 축전지가 터져 모아 둔 전기의 절반이 사라졌다. 발전기를 어떻게 할까?',o:['부품을 쏟아부어 바로 고친다 (부품 8)','기술자에게 맡긴다','예비 배터리로 버틴다'],s:['오늘 밤부터 다시 돌아가요','내일 밤까지 고쳐요. 오늘 밤은 공사가 멈춰요','발전기가 고장 난 채로 남아요'],needEng:'기술자가 있어야 해요',
+  r:['온 식구가 매달려 발전기를 고쳤다','기술자가 밤새 고치기로 했다','발전기를 세워 두고 예비 배터리를 꺼냈다','터진 축전지의 전기를 잃었다']},
+ s38:{h:'방사능 폭풍',p:'하늘이 초록빛으로 변했다. 지금까지 가운데 가장 큰 방사능 폭풍이 다가온다.',o:['모두 방공호로 대피한다','차단벽을 급히 보강한다 (부품 6)','그냥 버틴다'],oWall:'강화한 차단벽을 믿는다',s:['안전하지만 오늘은 탐험을 못 해요','피해를 막아요',''],sCure:'연구로 만든 치료제가 있어 피해가 줄어요',needShel:'방공호가 있어야 해요',
+  r:['방공호에서 폭풍이 지나가기를 기다렸다','차단벽 틈을 급히 메웠다. 폭풍이 스며들지 못했다','강화한 차단벽이 폭풍을 완전히 막아 냈다','폭풍이 벽 틈으로 스며들었다']},
+ s40:{h:'지상 방사능 수치 변화',p:()=>T.ev.s40.ps[S.proj.p>0?0:S.res.done?1:advDone('radlab')?2:3],ps:['측정기 바늘이 처음으로 아래로 내려갔다. 정화시설 덕분에 지상의 방사능이 줄고 있다!','지상의 방사능 수치가 오르락내리락한다. 연구 결과대로라면 정화시설만 지으면 내릴 수 있다.','지상의 방사능 수치가 오르락내리락한다. 연구소가 원인을 분석하기 시작했다.','지상의 방사능 수치가 다시 오르고 있다. 연구소가 없어서 까닭을 알 수 없다.'],o:['측정 결과를 살펴본다','측정 탐사대를 보낸다 (전기 2)'],s:['','희귀 기술 부품을 찾아요'],vCheap:'정화시설 부품 -15',
+  r:['맑아진 공기에 모두 기운이 났다','연구 자료로 정화시설 설계를 줄였다','측정 자료가 연구에 큰 도움이 됐다','불안한 마음으로 수치를 적어 두었다','탐사대가 측정소 잔해에서 기술 부품을 찾았다']},
+ s43:{h:'희귀 기술 자료 발견',p:'탐험대가 봉인된 금고에서 옛 과학자들의 기술 자료를 찾았다. 어디에 쓸까?',o:['연구와 정화에 쓴다','방어 장비를 개량한다','다른 쉘터들과 나눈다'],s:['연구가 끝났으면 정화가 빨라져요','문 보강 +1, 자동 포탑 +1','도와준 만큼 돌아와요'],vDef:'문 +1 · 포탑 +1',
+  r:['자료 덕분에 연구가 크게 앞당겨졌다','자료 덕분에 정화 작업이 크게 앞당겨졌다','자료대로 문과 포탑을 손봤다','무전으로 자료를 모두에게 읽어 주었다']},
+ s45:{h:'최종 프로젝트 진행 점검',p:()=>`닷새 뒤면 50일이다. 모두 모여 지금까지를 돌아본다. ${T.adv.info(advN(),S.res.p,S.proj.p)}.`,o:['모두 힘을 모아 총력전 (식량 6)','방어를 먼저 다진다','평소대로 차분히'],s:['남은 날 공사, 연구, 정화가 1.5배 빨라져요','문 보강 +1, 자동 포탑 +1','체력 +10'],vPush:'속도 1.5배',vDef:'문 +1 · 포탑 +1',
+  r:['든든히 먹고 모두 팔을 걷어붙였다','마지막 위기에 대비해 문과 포탑을 손봤다','서두르지 않기로 했다. 푹 쉬었다']},
+ s48:{h:'마지막 대규모 위기',p:'CCTV에 지금까지 본 적 없는 큰 돌연변이 무리가 잡혔다. 오늘 밤, 마지막 습격이 온다.',o:['온종일 방어 준비를 한다','미사일을 만든다 (부품 8)','평소대로 준비한다'],s:['문이 50 더 튼튼해지지만 오늘은 탐험을 못 해요','미사일 +3',''],vBrace:'문 +50',vAmmo:'미사일 +3',
+  r:['문 앞에 모래주머니를 쌓고 포탑을 점검했다','남은 부품으로 미사일을 만들었다','평소처럼 하루를 시작했다']},
+ s50:{h:'50번째 아침',p:()=>S.proj.done?'마지막 날이다. 환기구로 들어오는 공기에서 풀 냄새가 난다. 오늘 밤만 지나면 된다.':'마지막 날이다. 달력의 마지막 칸에 동그라미를 쳤다. 오늘 밤만 지나면 된다.',o:['가족과 아침을 먹는다'],r:['모두 한 상에 둘러앉았다. 여기까지 함께 왔다']}});
+LV[6].d='넓고 위험한 구역. 이제 버티는 것을 넘어 미래를 준비할 때다. 기지 그림의 「지하 2층」이 열렸다.';
+LV.push({n:'재의 평원',w:1800,h:1080,cl:11,sl:3,rt:2,br:1,sky:['#3a3a44','#8a7f78'],gnd:['#5f5a55','#2c2926'],d:'타 버린 들판이 끝없이 이어진다. 멀리 갈수록 좋은 상자가 있다.'},
+ {n:'무너진 신도시',w:2160,h:1080,cl:12,sl:4,rt:3,br:2,sky:['#2b3a4a','#7c8fa0'],gnd:['#57606a','#272c33'],d:'쓰러진 빌딩 사이로 붉은 거인이 둘이나 돌아다닌다.'},
+ {n:'검은 비 지대',w:2160,h:1200,cl:12,sl:4,rt:3,br:2,sky:['#15181f','#4a5060'],gnd:['#3d4048','#1b1d22'],d:'검은 비가 내리는 곳. 방사능 구름이 가장 짙다.'},
+ {n:'새벽의 경계',w:2400,h:1200,cl:13,sl:4,rt:3,br:2,sky:['#2a2440','#e08a5a'],gnd:['#55484a','#2a2224'],d:'마지막 닷새. 하늘 끝이 조금씩 밝아 온다.'});
+SITES.push({k:'dam',n:'무너진 댐',adv:'garage',fuel:2,loot:'tech',w:2160,h:1080,cl:2,br:1,sky:['#3f5a66','#a9c4cc'],gnd:['#5d6a6a','#2c3434'],e:'차로만 갈 수 있는 먼 곳. 희귀 기술 부품과 배터리가 있어요.'},
+ {k:'port',n:'버려진 항구',adv:'garage',fuel:3,loot:'tech',w:2400,h:1080,cl:1,rt:2,sl:1,sky:['#35506e','#9fc0d8'],gnd:['#62686e','#2d3136'],e:'컨테이너가 가득한 항구. 희귀 기술 부품이 많지만 쥐도 많아요.'});
+T.sp.tech=['희귀 기술 부품','기술 부품 +',1];TC.tech='#b78cff';TN.tech='기술';LT.tech='기';
+
 title();
 }
 </script>
