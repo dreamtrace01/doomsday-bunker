@@ -191,9 +191,9 @@ let RM=false;try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(
 const ic=p=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ROOMS=[
  {k:'door',n:'위장 문·계단',c:0,e:'밖에서는 보이지 않는 입구예요. 처음부터 있어요.',i:ic('<path d="M8 28V6h14v22M4 28h24M18 17h1"/><path d="M24 12l4 3M24 20l4-2"/>')},
- {k:'lift',n:'엘리베이터',c:4,e:'지상을 빨리 오르내려요. 탐험 시간 +5초, 가방 +2칸',i:ic('<rect x="8" y="4" width="16" height="24"/><path d="M16 4v24M12 14l-2 3h4zM20 18l-2-3h4z"/>')},
+ {k:'lift',n:'엘리베이터',c:4,e:'지상을 빨리 오르내려요. 탐험 시간 +5초, 가방 +3칸',i:ic('<rect x="8" y="4" width="16" height="24"/><path d="M16 4v24M12 14l-2 3h4zM20 18l-2-3h4z"/>')},
  {k:'cctv',n:'CCTV실',c:5,p:1,e:'습격이 며칠 남았는지 알려 주고, 미리 대비해 방어전의 적이 느려져요',i:ic('<path d="M5 9l16 4-2 7L3 16zM21 15l6 2M12 19v8M8 27h8"/>')},
- {k:'plan',n:'세미나·전략실',c:6,e:'지도를 보고 작전을 짜요. 탐험 시간 +5초, 가방 +2칸, 상자가 더 많이 보여요',i:ic('<rect x="4" y="6" width="24" height="16"/><path d="M9 17l5-5 4 3 5-6M12 22l-3 6M20 22l3 6"/>')},
+ {k:'plan',n:'세미나·전략실',c:6,e:'지도를 보고 작전을 짜요. 탐험 시간 +5초, 가방 +3칸, 상자가 더 많이 보여요',i:ic('<rect x="4" y="6" width="24" height="16"/><path d="M9 17l5-5 4 3 5-6M12 22l-3 6M20 22l3 6"/>')},
  {k:'bed',n:'나의 침실',c:0,e:'침대, 책, TV, 노트북이 있어요. 매일 밤 체력 +5. 처음부터 있어요.',i:ic('<path d="M4 24V10M4 18h24v6M28 18v-3a3 3 0 0 0-3-3H13v6"/><circle cx="9" cy="14" r="2"/>')},
  {k:'multi',n:'다목적 방',c:6,e:'농구, 배구, 식당으로 써요. 매일 밤 체력 +3, 함께 살 수 있는 사람 +3',i:ic('<circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5v22M8 8q8 8 0 16M24 8q-8 8 0 16"/>')},
  {k:'hosp',n:'병원',c:8,p:1,e:'매일 밤 체력 +8, 방사능 피해가 절반으로 줄어요',i:ic('<rect x="5" y="5" width="22" height="22" rx="3"/><path d="M16 10v12M10 16h12"/>')},
@@ -238,7 +238,7 @@ Object.assign(T,{ofDays:d=>`${d}일 가운데`,hp:'가족 체력',food:'식량',
  hudT:'둠스데이 벙커',ttl:'<u>둠스데이</u> 벙커',tagline:d=>`가족과 함께 ${d}일을 버텨라!`,captain:'대장 이름',cont:d=>`DAY ${d} 이어서 하기`,enter:'시작하기',reset:'처음부터',defName:'대장',how:'게임 방법',howL:['기지에서 부품으로 방을 지어요.','지상을 탐험해 식량, 부품, 전기를 모아요.','습격을 막으며 30일을 버티면 승리!'],
  newUp:'새 기능 : 기지 화면에 「강화」 버튼이 생겼어요. 무기, 문, 포탑, 차단벽을 강화할 수 있어요.'});
 const lvl=()=>Math.min(6,Math.ceil(S.day/5));
-const bagCap=()=>10+(has('lift')?2:0)+(has('plan')?2:0)+(S.bagx||0);
+const bagCap=()=>15+(has('lift')?3:0)+(has('plan')?3:0)+(S.bagx||0);
 const GUNS=[null,{n:'중화 물총',c:6,d:1,r:135,cd:1,ch:0,sh:12,col:'#6fc3ff',e:'초록 돌연변이를 녹이는 물을 쏴요'},{n:'전기 충격총',c:10,d:1,r:165,cd:.7,ch:2,sh:16,col:'#ffd84d',e:'더 멀리, 더 세게 쏴요'},{n:'플라스마 레이저',c:16,d:2,r:195,cd:.55,ch:4,sh:20,col:'#ff5a8a',e:'붉은 거인도 쓰러뜨려요'}];
 
 /* ---------- 소리와 음악(직접 지은 가락) ---------- */
@@ -581,7 +581,7 @@ function night(){
  if(r<pS){if(has('wall'))add('방사능 폭풍이 몰아쳤지만 강화한 차단벽이 막아 냈다','피해 없음',1);else{const d=Math.ceil((8+2*Lv)*(on.hosp?.5:1));S.hp-=d;add('방사능 폭풍이 벽 틈으로 스며들었다',`체력 -${d}`,0)}}
  else if(Lv>1&&r<pS+.12){if(has('vault'))add('쥐가 나타났지만 비밀 창고는 안전했다','피해 없음',1);else{const d=Math.min(1+Math.floor(Lv/2),S.food);S.food-=d;add('돌연변이 쥐가 식량을 갉아 먹었다',`식량 -${d}`,0)}}
  else if(r<pS+.26){S.parts+=2;add('무전으로 버려진 보급품 위치를 알아냈다','부품 +2',1)}
- else if(Lv>1&&(S.bagx||0)<8&&r<pS+.34){S.bagx=(S.bagx||0)+2;add('엄마가 낡은 배낭을 꿰매어 더 크게 만들었다','가방 +2칸',1)}
+ else if(Lv>1&&(S.bagx||0)<12&&r<pS+.34){S.bagx=(S.bagx||0)+3;add('엄마가 낡은 배낭을 꿰매어 더 크게 만들었다','가방 +3칸',1)}
  else add(pick(['엄마가 옛날이야기를 들려주었다','아빠와 보드게임을 했다','모두 모여 내일 계획을 세웠다','조용한 밤이었다']),'평화',1);
  if(Lv>1&&Math.random()<.1+.03*Lv){const opts=Object.keys(S.rooms).filter(k=>!['door','bed'].includes(k)&&!S.dmg[k]);if(S.dr)opts.push('#dr','#dr');if(S.tur)opts.push('#tur');
   if(opts.length){const k=pick(opts),ev=pick(T.quake);if(k==='#dr'){S.dr--;add(`${ev} ${T.drBroke}`,T.lost1,0)}else if(k==='#tur'){S.tur--;add(`${ev} ${T.turBroke}`,T.lost1,0)}else{S.dmg[k]=1;add(`${ev} ${T.broke(RM_(k).n)}`,T.needFix,0)}}}
@@ -639,7 +639,7 @@ function scav(){
  const far=(x,y)=>Math.hypot(x-g.hx,y-g.hy),spot=min=>{let x,y,n=0;do{x=rand(60,V.w-40);y=rand(120,V.h-40)}while(far(x,y)<min&&n++<40);return [x,y]};
  g.items=[];const put=(x,y,t)=>g.items.push({x,y,t,v:far(x,y)>1050?3:far(x,y)>560?2:1,ph:rand(0,6)});
  for(let i=0,n=7+L+(has('plan')?2:0)+Math.floor(rand(0,3));i<n;i++){const [x,y]=spot(150),r=Math.random();put(x,y,r<.47?'food':r<.85?'parts':'pow')}
- if(L>=2&&(S.bagx||0)<8&&Math.random()<.5){const [x,y]=spot(Math.min(600,V.w*.55));g.items.push({x,y,t:'bag',v:1,ph:0})}
+ if(L>=2&&(S.bagx||0)<12&&Math.random()<.5){const [x,y]=spot(Math.min(600,V.w*.55));g.items.push({x,y,t:'bag',v:1,ph:0})}
  g.marks=[];const mark=(t,name,x,y)=>{g.marks.push({t,name,x,y});for(let i=0;i<3;i++)put(x-54+i*54,y+70+rand(-6,6),t);g.guard=(g.guard||[]).concat([[x,y+110]])};
  if(L>=2)mark('food','마트',V.w-170,170);
  if(L>=3)mark('parts','공장',V.w*.46,V.h>480?V.h-330:170);
@@ -682,7 +682,7 @@ function scavUpdate(g,dt){
  g.time-=dt;g.hitT-=dt;
  const hd=Math.hypot(g.x-g.hx,g.y-g.hy);if(hd>100)g.left=true;
  g.full-=dt;const held=()=>Object.values(g.bag).reduce((a,b)=>a+b,0);
- g.items=g.items.filter(o=>{if(Math.hypot(o.x-g.x,o.y-g.y)<32){if(o.t==='bag'){g.cap+=2;g.bagFound++;S.bagx=(S.bagx||0)+2;banner(g,'큰 배낭 발견!','가방이 2칸 늘었다');tune([523,659,784,1047]);boom(g,o.x,o.y,20,['#6fc3ff','#fff']);return false}if(held()+o.v>g.cap){if(g.full<=0){g.full=1.2;pop(g,g.x,g.y-60,'가방이 꽉 찼다!','#ffd84d')}return true}g.bag[o.t]+=o.v;pop(g,o.x,o.y-16,`${TN[o.t]} +${o.v}`,'#fff');boom(g,o.x,o.y,10,[TC[o.t],'#fff']);beep(o.v>1?880:660,.07);return false}return true});
+ g.items=g.items.filter(o=>{if(Math.hypot(o.x-g.x,o.y-g.y)<32){if(o.t==='bag'){g.cap+=3;g.bagFound++;S.bagx=(S.bagx||0)+3;banner(g,'큰 배낭 발견!','가방이 3칸 늘었다');tune([523,659,784,1047]);boom(g,o.x,o.y,20,['#6fc3ff','#fff']);return false}if(held()+o.v>g.cap){if(g.full<=0){g.full=1.2;pop(g,g.x,g.y-60,'가방이 꽉 찼다!','#ffd84d')}return true}g.bag[o.t]+=o.v;pop(g,o.x,o.y-16,`${TN[o.t]} +${o.v}`,'#fff');boom(g,o.x,o.y,10,[TC[o.t],'#fff']);beep(o.v>1?880:660,.07);return false}return true});
  if(g.sur){if(!g.sur.got&&Math.hypot(g.sur.x-g.x,g.sur.y-g.y)<36){g.sur.got=true;banner(g,'생존자 발견!','함께 입구로 돌아가자');tune([660,880])}
   if(g.sur.got){g.sur.x+=(g.x-32*g.face-g.sur.x)*Math.min(1,dt*5);g.sur.y+=(g.y+4-g.sur.y)*Math.min(1,dt*5)}}
  g.inRad=false;g.clouds.forEach(c=>{c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.x<120||c.x>g.ww-20)c.vx*=-1;if(c.y<120||c.y>g.wh-20)c.vy*=-1;
@@ -780,7 +780,7 @@ const big=e=>e.type==='boss'||e.type==='mini';
 function dhit(g,e,d){if(e.dead)return;e.hp-=d;e.fl=.12;if(e.hp<=0){e.dead=true;const T=ET[e.type];boom(g,e.x,e.y,big(e)?60:16,e.type==='d'?['#f08a2a','#ffd9a0','#fff']:['#6fdc4b','#c6ff9f','#fff'],big(e)?260:150);pop(g,e.x,e.y-20,'+'+T.pt,'#ffd84d',big(e)?34:20);g.kills++;beep(big(e)?80:210,.16,'sawtooth');if(big(e))g.shake=.6}}
 function defEnd(g,ok){if(g.over)return;g.over=true;banner(g,ok?'방어 성공!':'문이 뚫렸다!');ok?tune([523,659,784,1047,1319]):beep(110,.5,'sawtooth');
  if(ok)for(let i=0;i<6;i++)setTimeout(()=>boom(g,rand(120,600),rand(100,320),24,['#ffd84d','#e2553f','#3fbf5f','#fff','#6fc3ff'],220),i*170);
- const L=[];if(ok){const p=3+g.r*2;S.parts+=p;S.stat.won++;L.push(['돌연변이가 흘린 고철을 주웠다',`부품 +${p}`,1]);if((S.bagx||0)<8){S.bagx=(S.bagx||0)+2;L.push(['쓰러진 돌연변이 옆에서 군용 배낭을 주웠다','가방 +2칸',1])}}
+ const L=[];if(ok){const p=3+g.r*2;S.parts+=p;S.stat.won++;L.push(['돌연변이가 흘린 고철을 주웠다',`부품 +${p}`,1]);if((S.bagx||0)<12){S.bagx=(S.bagx||0)+3;L.push(['쓰러진 돌연변이 옆에서 군용 배낭을 주웠다','가방 +3칸',1])}}
  else{S.stat.lost++;const d=has('shel')?12:25;S.hp=clamp(S.hp-d,0,100);L.push([has('shel')?'방공호로 피해 큰 피해를 막았다':'기지 안까지 돌연변이가 들어왔다',`체력 -${d}`,0]);
   if(has('vault'))L.push(['비밀 창고의 식량은 무사했다','피해 없음',1]);else{const f=Math.ceil(S.food/2);S.food-=f;L.push(['식량을 빼앗겼다',`식량 -${f}`,0])}}
  if(g.door<g.dmax*.5&&S.dr>0){S.dr--;L.push([T.drHit,T.lost1,0])}if(g.door<g.dmax*.3&&S.tur>0){S.tur--;L.push([T.turHit,T.lost1,0])}
