@@ -195,6 +195,16 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
 .phb{max-width:30em;margin:4px auto;text-align:left;background:#fff6d6;border:3px solid #222;border-radius:8px 12px 7px 13px;padding:8px 14px;position:relative}.phb b{display:block;font-weight:400;font-size:20px}.phb ul{margin:4px 0 0;padding-left:1.2em;font-size:15px}
 .ver{margin:0;font-size:14px;opacity:.75;position:relative}
 @media(max-width:600px){.tl{height:17px;font-size:11px;margin-top:6px}.tl i{border-width:1.5px}.flt button{min-height:26px;font-size:12px;padding:1px 8px}}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;min-height:38px;border:2.5px solid #222;border-radius:9px;background:#fdfdf8;font:inherit;font-size:16px;cursor:pointer;color:#222}.tabs button.on{background:#ffd84d}
+.dotn{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);vertical-align:middle}
+.acts #tr{position:relative}.acts #tr .dotn{position:absolute;top:5px;right:5px;width:8px;height:8px}
+.site.dip{grid-template-columns:1fr}.site.dip .pbar{margin:4px 0}.site.dip .row{margin-top:4px;gap:6px;justify-content:flex-start}.site.dip .row button{min-height:38px;font-size:14px;padding:4px 10px}
+.say{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.say p{margin:0;flex:1;border:2.5px solid #222;border-radius:4px 14px 14px 14px;background:#fffdf2;padding:8px 12px;line-height:1.5}
+.face{width:22px;height:22px;vertical-align:-5px}.say .face{width:40px;height:40px;flex:none}
+.panel .evo{grid-template-columns:1fr 1fr;margin-top:8px}
+.cxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.cx{aspect-ratio:1;border:2.5px solid #222;border-radius:9px;background:#fdfdf8;padding:3px;font:inherit;font-size:20px;cursor:pointer;display:grid;place-items:center;color:#222}.cx svg{width:100%;height:100%}.cx.no{background:#ece8dc;border-style:dashed;border-color:#9a9a9a;color:#9a9a9a}.cx.sel{box-shadow:0 0 0 3px var(--red)}
+.cxh{margin:10px 0 4px;font-size:14px;font-weight:400;color:#59636c}.cxi{width:52px;height:52px;flex:none;display:grid;place-items:center;border:2.5px solid #222;border-radius:10px;background:#fdfdf8;font-style:normal;font-size:24px}.cxi svg{width:44px;height:44px}.cxi.no{border-style:dashed;color:#9a9a9a}
+@media(max-width:600px){.site.tkp{grid-template-columns:minmax(0,1fr) auto}.site.tkp button{grid-column:2;grid-row:1/3;align-self:center}.panel .evo{grid-template-columns:1fr}.res .chip{font-size:14px;padding:1px 4px;gap:4px}.res .chip i{width:11px;height:11px}.res .chip em{display:none}.acts .ghost{padding:6px 8px}}
 </style>
 
 <script>
@@ -238,7 +248,7 @@ const fresh0=n=>({name:n||'',day:1,hp:100,food:9,pow:5,parts:4,rooms:{door:1,bed
 const migrate=s=>{s.adv=s.adv||{};s.res=s.res||{p:0,done:false};s.proj=s.proj||{p:0,done:false};s.log=s.log||[];s.ch=s.ch||{};s.story=s.story||{};s.fl=s.fl||{};s.dip=s.dip||{sh:{},aid:0,n:0};s.rescued=s.rescued||[];s.tech=s.tech||0;s.sig=s.sig||0;s.evs=s.evs||{};
  s.people.forEach((p,i)=>{if(p.id==null){p.id=i+1;p.d=p.d||1;p.from=i<3?'family':'v2';p.mood=null;p.bond=0;if(i>=3)s.rescued.push({id:p.id,n:p.n,j:p.j,d:0,from:'v2'})}});s.pid=Math.max(s.pid||0,s.people.length);
  if((s.v||2)<3&&s.won&&s.day<DAYS){s.won=false;s.v2won=1}
- s.v=3;return s};
+ lifeMig(s);s.v=3;return s};
 const fresh=n=>migrate(fresh0(n));
 let S=fresh('');
 try{const v=JSON.parse(localStorage.getItem('dday1')||'null');if(v&&v.rooms&&Array.isArray(v.people))S=Object.assign(S,{v:2},v)}catch(e){}
@@ -320,7 +330,7 @@ function title(){
  <p class="big hw" style="font-size:clamp(24px,5vw,34px);margin:0">${T.tagline(DAYS)}</p><p class="ver">v${VER} · ${T.verName}</p>${S.v2won&&S.day<=30?`<p class="sub" style="margin:0"><b>${T.v2go}</b></p>`:''}
  <input id="nm" maxlength="10" aria-label="${T.captain}" placeholder="${T.captain}" value="${esc(S.name)}">
  <div class="row" style="justify-content:center;margin-top:0"><button class="red" id="go" style="font-size:22px;min-height:56px;padding:10px 28px">${cont?T.cont(S.day):T.enter}</button>${cont?`<button class="ghost" id="reset">${T.reset}</button>`:''}</div>
- <details class="more" style="max-width:26em;text-align:left"><summary>${T.how}</summary><ul class="info">${T.howL.map(x=>`<li>${x}</li>`).join('')}<li>${T.howEv}</li></ul><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="wi" style="min-height:40px;font-size:15px;padding:6px 12px">${T.watch}</button></div></details></div>`;
+ <details class="more" style="max-width:26em;text-align:left"><summary>${T.how}</summary><ul class="info">${T.howL.map(x=>`<li>${x}</li>`).join('')}<li>${T.howEv}</li><li>${T.howLife}</li></ul><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="wi" style="min-height:40px;font-size:15px;padding:6px 12px">${T.watch}</button></div></details></div>`;
  $('#wi').onclick=()=>intro(title);
  $('#go').onclick=()=>{const n=$('#nm').value.trim()||T.defName;if(!cont){S=fresh(n);snap()}S.name=n;S.people[0].n=n;save();tune([330,440,660]);S.over||S.won?end(S.won):cont?base():intro(()=>levelUp(1))};
  if($('#reset'))$('#reset').onclick=()=>{S=fresh($('#nm').value.trim());save();title()};
@@ -331,7 +341,7 @@ function statBar(){const need=S.people.length,left=nextRaid()-S.day,chip=(col,la
  const raid=left===0&&!S.rd?T.raidToday:left===1?T.raidTomorrow:has('cctv')&&left>1?T.raidIn(left):'';
  return `<div class="stat"><div class="note">DAY ${S.day}<small>${T.ofDays(DAYS)}</small></div>
  <div class="hpw"><i style="width:${S.hp}%;background:${S.hp>50?'#3fbf5f':S.hp>25?'#e0a81e':'#d23b3b'}"></i><b>${T.hp} ${S.hp}</b></div>
- <div class="res">${chip('#e2553f',T.food,S.food,S.food<need*2)}${chip('#f2c230',T.pow,S.pow,S.pow<2)}${chip('#8d99a6',T.parts,S.parts,false)}</div>${raid?`<span class="chip low">${raid}</span>`:''}</div>`}
+ <div class="res">${chip('#e2553f',T.food,S.food,S.food<need*2)}${chip('#f2c230',T.pow,S.pow,S.pow<2)}${chip('#8d99a6',T.parts,S.parts,false)}${hapChip()}</div>${raid?`<span class="chip low">${raid}</span>`:''}</div>`}
 /* ---------- 그림: 가족과 기지 단면도 ---------- */
 const FAM={kid:{h:.8,top:'#ffd84d',hair:'#2b2622',leg:'#3b6fb5'},mom:{h:1,top:'#e2553f',hair:'#6a3d22',leg:'#4a4458',long:1},dad:{h:1.08,top:'#3b6fb5',hair:'#2b2622',leg:'#3a3f46'},
  s0:{h:.96,top:'#7fae6a',hair:'#5a4f3c',leg:'#4a4458'},s1:{h:1,top:'#c98a4a',hair:'#2b2622',leg:'#3a3f46',long:1},s2:{h:.92,top:'#9a7fd0',hair:'#8a5a33',leg:'#4a4458'}};
@@ -553,7 +563,7 @@ function base(){
  if(!advOpen())FLOOR=1;
  M.mode='calm';paper(true);hud(T.baseHud(S.name,lvl()));$('.case').classList.add('wide');let ent=false;if(!S.in){S.in=1;save();ent=!RM}
  const raidNow=RAIDS.includes(S.day)&&!S.rd,brk=ROOMS.find(r=>S.dmg[r.k]),recK=!S.ns&&!brk?REC.find(k=>!S.rooms[k]&&S.parts>=RM_(k).c):null,rec=recK?RM_(recK):null;
- const hint=S.ns?(raidNow?T.hints.raid:T.hints.mor):brk?T.hints.fix(brk.n,Math.ceil(brk.c/2)):rec?T.hints.rec(rec.n,rec.c):advHint()||(S.did?T.hints.night:T.hints.out);
+ const hint=S.ns?(raidNow?T.hints.raid:T.hints.mor):brk?T.hints.fix(brk.n,Math.ceil(brk.c/2)):rec?T.hints.rec(rec.n,rec.c):lifeHint()||advHint()||(S.did?T.hints.night:T.hints.out);
  const cell=r=>{const on=SEL===r.k?'sel':'';
   if(S.dmg[r.k])return `<button class="room brk ${on}" data-r="${r.k}">${r.i}<span>${r.n}</span><small>${T.brokenCell(Math.ceil(r.c/2))}</small></button>`;
   const hv=S.rooms[r.k],can=!hv&&S.parts>=r.c,isRec=rec&&rec.k===r.k;
@@ -566,21 +576,21 @@ function base(){
   panel=`<h3>${T.upTitle}</h3><div class="sites">${N?row('gun',N.n,N.e,T.costp(N.c,N.ch),S.parts<N.c||(S.chips||0)<N.ch):row('gun',T.gunDone,GUNS[S.gun].e,T.done,true)}
   ${row('dr',`${T.dr} ${S.dr||0}/${DRM()}`,T.drE,(S.dr||0)>=DRM()?T.done:T.costp(8),(S.dr||0)>=DRM()||S.parts<8)}${row('tur',`${T.tur} ${S.tur||0}/${TURM()}`,T.turE,(S.tur||0)>=TURM()?T.done:T.costp(6),(S.tur||0)>=TURM()||S.parts<6)}
   ${S.dmg.wall?row('wfix',`${WALL.n} · ${T.broken}`,T.fixInfo,T.fixBtn(wf),S.parts<wf):row('wall',WALL.n,WALL.e,S.rooms.wall?T.done:T.costp(WALL.c),!!S.rooms.wall||S.parts<WALL.c)}</div><div class="row">${cls}</div>`}
- if(SEL==='tr'&&S.trade&&!S.ns)panel=tradePanel(cls);
+ if(SEL==='tr'&&S.trade&&!S.ns)panel=tradePanel(cls);if(SEL==='tk'&&!S.ns)panel=talkPanel(cls);if(SEL==='cx')panel=codexPanel(cls);
  if(SEL&&SEL[1]===':'&&advOpen())panel=advPanel(SEL.slice(2),cls);
  const showUp=!S.ns&&(lvl()>=2||S.gun||S.dr||S.tur||S.rooms.wall);
  scr.innerHTML=`<div class="bl"><div class="bl-top">${statBar()}${timeline()}
  <p class="hint">${hint}</p></div>
  ${(()=>{const h=scene(rec,ent);return `<div class="bscene" style="--ar:${SC_AR}">${h}${advOpen()?`<div class="flt"><button id="f1" class="${FLOOR===1?'on':''}">${T.fl[0]}</button><button id="f2" class="${FLOOR===2?'on':''}">${T.fl[1]}</button></div>`:''}</div>`})()}
  <div class="bl-bot"><div class="panel" id="pn" ${panel?'':'hidden'}>${panel}</div>
- <div class="row acts">${showUp?`<button class="ghost" id="up">${T.up}</button>`:''}${S.trade&&!S.ns?`<button class="ghost" id="tr">${T.trade}</button>`:''}${S.ns?`<button class="red" id="mor">${raidNow?T.defend:T.toMorning}</button>`:S.did?`<button class="red" id="night">${T.toNight}</button>`:`<button class="ghost" id="rest">${T.rest}</button><button class="red" id="out">${T.out}</button>`}</div>
+ <div class="row acts">${showUp?`<button class="ghost" id="up">${T.up}</button>`:''}${S.trade&&!S.ns?`<button class="ghost" id="tr">${T.trade}${dipCan()?' <i class="dotn"></i>':''}</button>`:''}${S.ns?'':`<button class="ghost" id="tk">${T.talkBtn}</button><button class="ghost" id="cx">${T.colBtn}</button>`}${S.ns?`<button class="red" id="mor">${raidNow?T.defend:T.toMorning}</button>`:S.did?`<button class="red" id="night">${T.toNight}</button>`:`<button class="ghost" id="rest">${T.rest}</button><button class="red" id="out">${T.out}</button>`}</div>
  <details class="more"><summary>${T.more}</summary><div class="who">${S.people.map((p,i)=>`<span class="${i<3?'f':''}">${esc(p.n)} · ${p.j}</span>`).join('')}</div>
  <ul class="info"><li>${T.ph.n[phase()]} (${T.ph.range[phase()]})</li><li>LEVEL ${lvl()} · ${LV[lvl()].n}</li>${advOpen()?`<li>${T.adv.info(advN(),S.res.p,S.proj.p)}</li>`:''}<li>${T.people(S.people.length,cap())}</li><li>${T.bagInfo(bagCap())} · ${T.gunInfo(S.gun?GUNS[S.gun].n:T.none)}</li><li>${has('cctv')?T.raidKnown(nextRaid()):T.raidUnknown}</li>${(S.chips||S.ammo)?`<li>${T.extra(S.chips||0,S.ammo||0)}</li>`:''}${S.trade?`<li>${T.trOn}</li>`:''}${Object.keys(S.rels||{}).length?`<li>${T.relHave(Object.keys(S.rels).map(k=>T.rel[k]).join(', '))}</li>`:''}</ul></details></div></div>`;
  const re=k=>{SEL=k;base()},on=(id,fn)=>{const b=$('#'+id);if(b)b.onclick=fn};
  scr.querySelectorAll('[data-r]').forEach(b=>{b.onclick=()=>{beep(520,.05);re(SEL===b.dataset.r?null:b.dataset.r)};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
  on('cls',()=>re(null));on('f1',()=>{FLOOR=1;re(null)});on('f2',()=>{FLOOR=2;re(null)});
  scr.querySelectorAll('[data-a]').forEach(b=>{b.onclick=()=>{beep(520,.05);re(SEL==='a:'+b.dataset.a?null:'a:'+b.dataset.a)};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick()}}});
- on('abuild',()=>{if(startBuild(SEL.slice(2))){tune([392,523,659,784]);re(SEL)}});on('carfix',()=>{if(S.parts<5||!S.car)return;S.parts-=5;S.car.hp=3;save();tune([523,659,784]);re(SEL)});on('up',()=>re(SEL==='up'?null:'up'));on('tr',()=>re(SEL==='tr'?null:'tr'));[0,1,2,3].forEach(i=>on('to'+i,()=>{doTrade(i);re('tr')}));
+ on('abuild',()=>{if(startBuild(SEL.slice(2))){tune([392,523,659,784]);re(SEL)}});on('carfix',()=>{if(S.parts<5||!S.car)return;S.parts-=5;S.car.hp=3;save();tune([523,659,784]);re(SEL)});on('up',()=>re(SEL==='up'?null:'up'));on('tr',()=>re(SEL==='tr'?null:'tr'));[0,1,2,3].forEach(i=>on('to'+i,()=>{doTrade(i);re('tr')}));lifeBind(re,on);
  on('fix',()=>{const fc=Math.ceil(sel.c/2);if(S.parts<fc)return;S.parts-=fc;delete S.dmg[sel.k];save();tune([523,659,784]);re(null)});
  on('build',()=>{if(S.parts<sel.c)return;S.parts-=sel.c;S.rooms[sel.k]=1;save();tune([523,659,784,1047]);re(null)});
  on('gun',()=>{const N=GUNS[(S.gun||0)+1];if(!N||S.parts<N.c||(S.chips||0)<N.ch)return;S.parts-=N.c;S.chips-=N.ch;S.gun=(S.gun||0)+1;save();tune([392,523,659,784,1047]);re('up');const h=$('.hint');if(h)h.textContent=T.gunReady(N.n)});
@@ -589,7 +599,7 @@ function base(){
  on('wall',()=>{if(S.parts<WALL.c)return;S.parts-=WALL.c;S.rooms.wall=1;save();tune([523,659,784,1047]);re('up')});
  on('wfix',()=>{const wf=Math.ceil(WALL.c/2);if(S.parts<wf)return;S.parts-=wf;delete S.dmg.wall;save();tune([523,659,784]);re('up')});
  on('out',()=>{SEL=null;SITES.some(x=>(x.cost&&(S.sites[x.k]||lvl()>=x.lv))||(x.adv&&advDone(x.adv)))?sitePick():(S.site='base',save(),scav())});
- on('rest',()=>{S.hp=Math.min(100,S.hp+10);S.did=true;save();tune([440,554]);night()});
+ on('rest',()=>{S.hp=Math.min(100,S.hp+10);hapAdd(3);S.did=true;save();tune([440,554]);night()});
  on('night',night);on('mor',()=>raidNow?defense(RAIDS.indexOf(S.day)+1):morning());
  if(panel)try{$('#pn').scrollIntoView({block:'nearest'})}catch(e){}
  else{const pb=$('#mor')||$('#night')||$('#out');try{pb&&pb.focus({preventScroll:true})}catch(e){}}
@@ -665,14 +675,14 @@ function rollEvent(){const d=S.day,E=S.evs=S.evs||{};let k=null;
   if(!S.trade&&(E.radio||0)<d-2)pool.push('radio','radio');
   if((E.door||0)<d-2)pool.push('door','door');
   if(!S.dog&&!E.dog&&d>=5)pool.push('dog','dog');
-  if(S.trade&&(E.help||-9)<d-4)pool.push('help');
+  if(S.trade&&(E.help||-9)<d-4)pool.push('help');{const o=shKnown().filter(x=>x!=='sunny');if(o.length&&(E.dipask||-9)<d-4){pool.push('dipask');S.dq=o[d%o.length]}}
   if(pool.length)k=pick(pool)}
  if(k)E[k]=d;return k}
 function eventScreen(k){const e=EV[k],t=T.ev[k],opts=e.opts(t);M.mode='calm';paper(true);SEL=null;hud(e.story?T.stHud(S.day):T.evHud(S.day));
  const cc=k==='door'?`<p class="cc">${has('cctv')?t.cc[S.pg?0:1]:t.noCc}</p>`:'';
  scr.innerHTML=`${statBar()}<div class="evc"><div class="evi">${EI[e.ic]}</div><div class="evt"><span class="evk ${e.rel?'rel':''}">${e.story?T.stTag:e.rel?T.evRel:T.evTag}</span><h2>${t.h}</h2><p>${typeof t.p==='function'?t.p():t.p}</p>${cc}</div></div>
  <div class="evo">${opts.map((o,i)=>{const sm=o.dis||o.s||(t.s&&t.s[i])||'';return `<button class="ghost" data-o="${i}" ${o.dis?'disabled':''}><b>${i+1}. ${o.t||t.o[i]}</b>${sm?`<small>${sm}</small>`:''}</button>`}).join('')}</div>`;
- scr.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.o];if(o.dis)return;const out=o.fn();logCh(k,+b.dataset.o);if(e.story){S.story[S.day]=1;S.hp=Math.max(1,S.hp)}else{S.pe=null;S.eo=out}S.hp=clamp(S.hp,0,100);save();out[0][2]?tune([523,659,784]):beep(180,.3,'sawtooth');eventResult(k,out)});
+ scr.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.o];if(o.dis)return;const out=o.fn();logCh(k,+b.dataset.o,out);if(e.story){S.story[S.day]=1;S.hp=Math.max(1,S.hp)}else{S.pe=null;S.eo=out}S.hp=clamp(S.hp,0,100);save();out[0][2]?tune([523,659,784]):beep(180,.3,'sawtooth');eventResult(k,out)});
  tune([440,554])}
 function eventResult(k,out){
  scr.innerHTML=`${statBar()}<div class="evc"><div class="evi">${EI[EV[k].ic]}</div><div class="evt"><span class="evk done">${T.evDone}</span><ul class="rep">${out.map(l=>`<li><span>${l[0]}</span><b class="${l[2]?'g':'r'}">${l[1]}</b></li>`).join('')}</ul></div></div>
@@ -681,11 +691,11 @@ function eventResult(k,out){
 /* 교역: 날마다 다른 물건 두 가지와 약 상자, 한 번씩만 */
 const TR=['food','parts','pow'];
 function tradeOffers(){const d=S.day,a=TR[d%3],b=TR[(d+1)%3],c=TR[(d+2)%3];const o=[{g:a,gn:3,r:b,rn:3},{g:c,gn:3,r:a,rn:3},{g:'parts',gn:4,r:'hp',rn:12}];if(advDone('comms'))o.push({g:'parts',gn:8,r:'pow',rn:6});return o}
-function tradePanel(cls){const u=S.td&&S.td.d===S.day?S.td.u:{};
+function tradePanel0(cls){const u=S.td&&S.td.d===S.day?S.td.u:{};
  return `<h3>${T.trTitle}</h3><p>${T.trInfo}</p><div class="sites">${tradeOffers().map((o,i)=>{const used=u[i],short=S[o.g]<o.gn,full=o.r==='hp'&&S.hp>=100;
   return `<div class="site"><b>${T.amt(o.g,o.gn)} → ${o.r==='hp'?`${T.trMed} (${T.val('hp',o.rn)})`:T.amt(o.r,o.rn)}</b><small>${used?T.trUsed:short?T.trShort:full?T.trFull:T.trOnce}</small><button class="yel" id="to${i}" ${used||short||full?'disabled':''}>${T.trBtn}</button></div>`}).join('')}</div><div class="row">${cls}</div>`}
 function doTrade(i){const o=tradeOffers()[i];if(!S.td||S.td.d!==S.day)S.td={d:S.day,u:{}};if(S.td.u[i]||S[o.g]<o.gn)return;
- S[o.g]-=o.gn;if(o.r==='hp')S.hp=clamp(S.hp+o.rn,0,100);else S[o.r]+=o.rn;S.td.u[i]=1;save();tune([523,659,784])}
+ S[o.g]-=o.gn;if(o.r==='hp')S.hp=clamp(S.hp+o.rn,0,100);else S[o.r]+=o.rn;S.td.u[i]=1;relAdd('sunny',2);save();tune([523,659,784])}
 /* 기지 안에서 일하는 사람: 팔이 움직인다. 재배실은 따서 바구니에, 발전기는 스패너로 */
 function workAt(room,q,who,X,sc){const Y=q.y+96,f=FAM[who],u=sc*f.h;
  const rot=(v,kt,dur)=>RM?'':`<animateTransform attributeName="transform" type="rotate" values="${v}"${kt?` keyTimes="${kt}"`:''} dur="${dur}" repeatCount="indefinite"/>`;
@@ -705,7 +715,7 @@ function extras(pos,nt){const b=pos.bed,fy=b.y+96;let s='';
  return s}
 let FLOOR=1;
 /* ---------- v3.0 The New Era: 세 단계, 고급 시설, 며칠 걸리는 건설과 연구, 후반부 이야기 ---------- */
-const VER='3.0';
+const VER='3.1';
 const phase=()=>S.day<=15?1:S.day<=25?2:3;
 const DRM=()=>phase()>=2?6:4,TURM=()=>phase()>=2?4:3;
 /* c 부품, days 공사 일수, pw 공사 중 매일 전기, job 맡는 직업(JOBS 순서), w 방 너비, req 선행 조건 */
@@ -716,10 +726,10 @@ const advCost=a=>a.c-(a.k==='purifier'&&S.fl.cheap?15:0),advN=()=>ADV.filter(a=>
 const jobN=ji=>S.people.filter(p=>p.j===JOBS[ji][0]).length;
 const building=()=>ADV.filter(a=>advSt(a.k)==='build'),slots=()=>jobN(0)>=2?2:1;
 const canStart=a=>phase()>=3&&!S.adv[a.k]&&!(a.req==='res'&&!S.res.done)&&building().length<slots()&&S.parts>=advCost(a);
-function addPerson(p,from){p.id=S.pid=(S.pid||3)+1;p.d=S.day;p.from=from;p.mood=null;p.bond=0;S.people.push(p);S.stat.saved++;S.rescued.push({id:p.id,n:p.n,j:p.j,d:S.day,from});return p}
+function addPerson(p,from){p.id=S.pid=(S.pid||3)+1;p.d=S.day;p.from=from;p.mood=null;p.bond=0;S.people.push(p);S.stat.saved++;hapAdd(3);S.rescued.push({id:p.id,n:p.n,j:p.j,d:S.day,from});return p}
 function newPerson(ji){const free=NAMES.filter(x=>!S.people.some(q=>q.n===x));return {n:pick(free.length?free:NAMES),j:JOBS[ji==null?Math.floor(Math.random()*JOBS.length):ji][0]}}
 const neededJob=()=>{const o=[0,2,1].find(ji=>!jobN(ji));return o==null?pick([0,1,2]):o};
-const logCh=(k,c)=>{S.log.push({d:S.day,k,c});S.ch[k]=c};
+const logCh=(k,c,out)=>{S.log.push({d:S.day,k,c});S.ch[k]=c;lifeCh(k,c,out)};
 const addRes=n=>{S.res.p=Math.min(100,S.res.p+n);if(S.res.p>=100&&!S.res.done){S.res.done=true;S.res.dd=S.day}};
 const addProj=n=>{S.proj.p=Math.min(advDone('purifier')?100:60,S.proj.p+n);if(S.proj.p>=100&&!S.proj.done){S.proj.done=true;S.proj.dd=S.day}};
 const mix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),p=h(a),q=h(b);return '#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('')};
@@ -729,11 +739,11 @@ function advFinish(k,add){
  if(k==='comms'){if(S.fl.freq)S.sig=50;if(!S.trade){S.trade=1;add(T.adv.tradeOpen,T.tradeOn,1)}}
  if(k==='garage'){S.car={hp:3};if(S.fl.lab30){S.tech+=3;add(T.adv.lab30,T.adv.techV(3),1)}}}
 /* 밤마다: 공사 진행(전기가 모자라거나 발전기가 고장 나면 중단), 완성된 시설 가동 */
-function advNight(add){if(S.trade&&!S.dip.sh.sunny)S.dip.sh.sunny={met:S.day,rel:0};if(!advOpen())return;const push=S.fl.push?1.5:1,t=T.adv;
+function advNight(add){if(S.trade&&!S.dip.sh.sunny)S.dip.sh.sunny={met:S.day,rel:30,i:1};if(!advOpen())return;const push=(S.fl.push?1.5:1)*hapMul(),t=T.adv;
  building().forEach(a=>{const o=S.adv[a.k],nm=t.n[a.k];
   if(S.rooms.gen&&S.dmg.gen){o.pause='gen';return add(t.pauseGen(nm),t.paused,0)}
   if(S.pow<a.pw){o.pause='pow';return add(t.pausePow(nm,a.pw),t.paused,0)}
-  S.pow-=a.pw;o.pause='';o.p=Math.min(a.days,o.p+(jobN(a.job)?1:.5)*push);
+  S.pow-=a.pw;o.pause='';o.p=Math.min(a.days,Math.round((o.p+(jobN(a.job)?1:.5)*push)*100)/100);
   if(o.p>=a.days){o.st='done';o.d1=S.day;add(t.doneL(nm),t.done,1);advFinish(a.k,add)}
   else add(t.buildL(nm,jobN(a.job)?'':t.noJob(JOBS[a.job][0])),`${Math.floor(o.p/a.days*100)}%`,1)});
  if(advDone('megafarm')){const f=4+2*jobN(1);S.food+=f;add(t.farmL,T.val('food',f),1)}
@@ -743,7 +753,7 @@ function advNight(add){if(S.trade&&!S.dip.sh.sunny)S.dip.sh.sunny={met:S.day,rel
  if(advDone('comms')){if(S.pow>=1){S.pow--;S.sig+=25+10*jobN(0)+(S.fl.freq?10:0);
    if(S.sig>=100){S.sig-=100;S.dip.n++;const nx=SHEL.find(k=>!S.dip.sh[k]);
     if(S.dip.n%2&&S.people.length<cap()){const p=addPerson(newPerson(neededJob()),'comms');add(t.found(p.n,p.j),T.fam1,1)}
-    else if(nx){S.dip.sh[nx]={met:S.day,rel:0};S.food+=4;S.parts+=4;add(t.shel(t.sh[nx]),`${T.val('food',4)} · ${T.val('parts',4)}`,1)}
+    else if(nx){S.dip.sh[nx]={met:S.day,rel:20,i:1};S.food+=4;S.parts+=4;add(t.shel(t.sh[nx]),`${T.val('food',4)} · ${T.val('parts',4)}`,1)}
     else{S.parts+=5;add(t.sup,T.val('parts',5),1)}}
    else add(t.sigL,`${t.sig} ${S.sig}%`,1)}else add(t.sigNoPow,t.paused,0)}}
 function advHint(){if(phase()<3||S.ns)return '';const t=T.adv,b=building();if(b.some(a=>S.adv[a.k].pause))return t.hintPause;if((advDone('purifier')&&!S.proj.done&&S.pow<4)||(advDone('radlab')&&!S.res.done&&S.pow<2))return t.hintLowPow;
@@ -918,7 +928,7 @@ s50:{ic:'sun',story:1,opts:t=>[{fn:()=>{S.hp+=10;return [[t.r[0],T.val('hp',10),
 /* ---------- 끝: 결과 화면 ---------- */
 function end(win){const E=T.end;
  M.mode='calm';paper(true);hud(win?E.hudWin(DAYS):E.hudOver);
- const built=Object.keys(S.rooms).length,saved=S.stat.saved,an=advN(),score=built*100+saved*200+S.stat.won*150+S.hp*5+S.day*30+an*300+S.res.p*3+S.proj.p*5;
+ const built=Object.keys(S.rooms).length,saved=S.stat.saved,an=advN(),score=built*100+saved*200+S.stat.won*150+S.hp*5+S.day*30+an*300+S.res.p*3+S.proj.p*5+S.happy*3+allyN()*150+colN()*20;
  const stars=!win?0:S.proj.done?3:(S.res.done||an>=3||(built>=11&&saved>=3))?2:1,ep=S.proj.done?0:S.res.done?1:2;
  if(win)tune([523,659,784,1047,1319,1568]);
  const row=(a,b,g)=>`<li><span>${a}</span><b class="${g?'g':''}">${b}</b></li>`;
@@ -926,9 +936,9 @@ function end(win){const E=T.end;
  scr.innerHTML=`<div class="center" style="padding-top:10px">
  <h2 class="ttl" style="font-size:clamp(38px,8vw,60px)">${win?E.h2Win(DAYS):E.h2Lose(S.day)}</h2>
  ${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div><p class="evk ${ep?'rel':'done'}" style="font-size:16px;padding:2px 14px">${E.epN[ep]}</p>`:''}
- <p class="sub">${win?E.ep[ep]:E.lose}</p>
+ <p class="sub">${win?E.ep[ep]+[S.happy>=80&&E.x.happy,allyN()>=2&&E.x.ally,colN()>=COL.length&&E.x.col].filter(Boolean).map(x=>' '+x).join(''):E.lose}</p>
  <div class="cert"><h3 class="hw" style="font-size:30px;font-weight:700">${win?E.cert:E.certLose}</h3>
- <ul class="rep">${row(E.captain(esc(S.name)),E.date(new Date()))}${row(E.phase,T.ph.n[phase()],1)}${row(E.rooms,`${built} / 13`,1)}${row(E.adv,`${an} / 5`,1)}${row(E.res,`${S.res.p}%`,1)}${row(E.pur,`${S.proj.p}%`,1)}${row(E.saved,E.people(saved),1)}${row(E.raids,`${S.stat.won} / ${RAIDS.length}`,1)}${row(E.runs,E.runsV(S.stat.runs,S.stat.crates))}${row(E.score,E.pts(score))}</ul>
+ <ul class="rep">${row(E.captain(esc(S.name)),E.date(new Date()))}${row(E.phase,T.ph.n[phase()],1)}${row(E.rooms,`${built} / 13`,1)}${row(E.adv,`${an} / 5`,1)}${row(E.res,`${S.res.p}%`,1)}${row(E.pur,`${S.proj.p}%`,1)}${row(E.saved,E.people(saved),1)}${row(E.happy,`${S.happy} · ${T.hap.lv[hapLv()]}`,1)}${row(E.allies,E.alliesV(allyN()),1)}${row(E.col,`${colN()} / ${COL.length}`,1)}${row(E.raids,`${S.stat.won} / ${RAIDS.length}`,1)}${row(E.runs,E.runsV(S.stat.runs,S.stat.crates))}${row(E.score,E.pts(score))}</ul>
  ${S.rescued.length?`<p class="fine" style="margin:6px 0 0">${E.names} : ${S.rescued.map(r=>esc(r.n)).join(', ')}</p>`:''}
  ${picks?`<details class="more" style="text-align:left"><summary>${E.picks(S.log.length)}</summary><ul class="rep">${picks}</ul></details>`:''}</div>
  <div class="row" style="justify-content:center">${win?`<button class="yel" id="again">${E.again}</button>`:`<button class="red" id="retry">${E.retry}</button>`}<button class="ghost" id="reset">${E.reset}</button></div></div>`;
@@ -936,6 +946,125 @@ function end(win){const E=T.end;
  if($('#again'))$('#again').onclick=broadcast;
  $('#reset').onclick=()=>{S=fresh(S.name);snap();levelUp(1)};
 }
+/* ---------- v3.1 살아 있는 기지: 행복도, 대화, 외교, 수집 도감 ---------- */
+let TKV=null,TKR=null,CXV=null,DTAB=0,DMSG='';
+/* 저장 기록에 새 칸을 채운다. 맨 처음(상수들이 준비되기 전)에도 불리므로 다른 상수를 쓰지 않는다 */
+function lifeMig(s){if(s.happy==null)s.happy=60;s.col=s.col||{};s.dip=s.dip||{sh:{},aid:0,n:0};
+ Object.keys(s.dip.sh).forEach(k=>{const o=s.dip.sh[k];if(!o.i){o.i=1;o.rel=k==='sunny'?30:20}});
+ s.people.forEach(p=>{if(p.bond==null)p.bond=0});return s}
+/* 행복도: 0~100. 60을 향해 천천히 돌아가고, 85 이상이면 힘이 나고 20 아래면 일이 더뎌진다 */
+const hapAdd=n=>{S.happy=clamp((S.happy==null?60:S.happy)+n,0,100);return n};
+const hapLv=()=>S.happy>=85?4:S.happy>=60?3:S.happy>=35?2:S.happy>=20?1:0,hapMul=()=>S.happy>=85?1.2:S.happy<20?.5:1;
+const HAPC=['#5f6b7a','#9aa7b5','#ffc94d','#ff9f6b','#ff6f9c'],hapV=n=>`${T.hap.n} ${n>0?'+':''}${n}`;
+const hapChip=()=>`<span class="chip hap"><i style="background:${HAPC[hapLv()]};border-radius:50%"></i>${T.hap.n} ${S.happy}</span>`;
+const FACE=lv=>`<svg viewBox="0 0 24 24" class="face" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${HAPC[lv]}" stroke="#222" stroke-width="2"/><circle cx="8.5" cy="10" r="1.4" fill="#222"/><circle cx="15.5" cy="10" r="1.4" fill="#222"/><path d="${lv>=3?'M7.5 14q4.5 4 9 0':lv===2?'M8 15.5h8':'M7.5 16.5q4.5-3.5 9 0'}" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+const lifeHint=()=>!S.ns&&S.happy<30?T.hap.hintLow:'';
+/* 선택지가 행복도, 쉘터와의 사이, 도감에 미치는 영향 */
+const HAPCH={door:c=>c===1?0:S.pg?2:-1,dog:[4,1,-1],help:[3,1,-3],dipask:[2,1,-2],rel_teddy:[1,3],s28:[3,1,-3],s33:[5,3,-6],s43:[0,0,2],s45:[0,0,4],s50:[10]};
+const DIPCH={help:[10,5,-8],rel_teddy:[0,6],rel_herb:[0,0,4],rel_map:[0,4],s43:[0,0,8]};
+const STCOL={s25:['freq','freq'],s30:['labnote','labnote'],s43:['blueprint','blueprint','blueprint'],s50:['dawn']};
+function lifeCh(k,c,out){const hv=HAPCH[k],h=typeof hv==='function'?hv(c):(hv||[])[c]||0,d=(DIPCH[k]||[])[c]||0,ck=(STCOL[k]||[])[c];
+ if(h){hapAdd(h);out&&out.push([h>0?T.hap.up:T.hap.down,hapV(h),h>0?1:0])}
+ if(d&&S.dip.sh.sunny){relAdd('sunny',d);out&&out.push([T.dip.relL(shName('sunny'),d>0),T.dip.relV(d),d>0?1:0])}
+ if(ck&&!S.col[ck]){colAdd(ck);out&&out.push([T.col.got(colName(ck)),T.col.tag,1])}}
+/* 외교: 쉘터마다 받고 싶은 것과 도와줄 수 있는 것이 다르다 */
+const SHK=['sunny','river','ridge','light'],SHW={sunny:['parts','food'],river:['food','pow'],ridge:['pow','parts'],light:['food','hp']};
+const shKnown=()=>SHK.filter(k=>S.dip.sh[k]),shName=k=>k==='sunny'?T.dip.sunny:T.adv.sh[k];
+const relAdd=(k,n)=>{const o=S.dip.sh[k];if(o)o.rel=clamp((o.rel||0)+n,0,100)};
+const relLv=o=>o.ally?3:o.rel>=60?2:o.rel>=30?1:0,allyN=()=>shKnown().filter(k=>S.dip.sh[k].ally).length;
+const dipUsed=()=>S.dip.d===S.day,dipCan=()=>!dipUsed()&&shKnown().length>0;
+function dipAct(kind,k){const o=S.dip.sh[k],t=T.dip;if(!o||dipUsed()||S.ns)return;const w=SHW[k][0],g=SHW[k][1],nm=shName(k);
+ if(kind==='gift'){if(S[w]<4)return;S[w]-=4;relAdd(k,8);DMSG=t.mGift(nm)}
+ else if(kind==='ask'){if(o.rel<40)return;if(g==='hp')S.hp=clamp(S.hp+15,0,100);else S[g]+=5;relAdd(k,-10);DMSG=t.mAsk(nm,g==='hp'?T.val('hp',15):T.val(g,5))}
+ else if(kind==='ally'){if(o.rel<80||o.ally)return;o.ally=S.day;hapAdd(5);colAdd('b_'+k);DMSG=t.mAlly(nm)}
+ else return;S.dip.d=S.day;S.dip.n=(S.dip.n||0)+1;save();tune(kind==='ally'?[523,659,784,1047,1319]:[523,659,784])}
+function dipPanel(cls){const t=T.dip,ks=shKnown(),used=dipUsed(),m=DMSG;DMSG='';
+ const card=k=>{const o=S.dip.sh[k],w=SHW[k][0],g=SHW[k][1];
+  return `<div class="site dip"><b>${shName(k)} · ${t.lv[relLv(o)]}</b>${pbar(o.rel,`${t.rel} ${o.rel}`,o.rel<30)}<small>${t.wants(T.amt(w,4),g==='hp'?T.val('hp',15):T.val(g,5))}${o.ally?' '+t.allyOn:''}</small>
+  <div class="row"><button class="yel" data-dg="gift" data-k="${k}" ${used||S[w]<4?'disabled':''}>${t.bGift(T.amt(w,4))}</button><button class="ghost" data-dg="ask" data-k="${k}" ${used||o.rel<40?'disabled':''}>${o.rel<40?t.bAskNo:t.bAsk}</button>${o.ally?'':`<button class="red" data-dg="ally" data-k="${k}" ${used||o.rel<80?'disabled':''}>${o.rel<80?t.bAllyNo:t.bAlly}</button>`}</div></div>`};
+ return `<h3>${t.title}</h3><p>${m?`<b>${m}</b> `:''}${used?t.used:t.info}</p><div class="sites">${ks.map(card).join('')}</div><div class="row">${cls}</div>`}
+function tradePanel(cls){return `<div class="tabs"><button id="tt0" class="${DTAB?'':'on'}">${T.dip.tabT}</button><button id="tt1" class="${DTAB?'on':''}">${T.dip.tabD}${dipCan()?' <i class="dotn"></i>':''}</button></div>`+(DTAB?dipPanel(cls):tradePanel0(cls))}
+EV.dipask={ic:'help',opts:t=>{const k=S.dip.sh[S.dq]?S.dq:shKnown()[0],w=SHW[k][0],nm=shName(k);return [
+ {t:`${t.o[0]} (${T.amt(w,4)})`,dis:S[w]<4&&t.short,fn:()=>{S[w]-=4;relAdd(k,15);return [[t.r[0](nm),T.dip.relV(15),1]]}},
+ {t:`${t.o[1]} (${T.amt(w,2)})`,dis:S[w]<2&&t.short,fn:()=>{S[w]-=2;relAdd(k,6);return [[t.r[1](nm),T.dip.relV(6),1]]}},
+ {fn:()=>{relAdd(k,-10);return [[t.r[2](nm),T.dip.relV(-10),0]]}}]}};
+/* 대화: 하루 세 사람까지. 따뜻한 말은 행복을, 도움말 듣기는 작은 선물을 준다. 세 번 이야기하면 단짝, 다섯 번이면 선물 */
+const roleOf=(p,i)=>i===1?'mom':i===2?'dad':['eng','farm','doc','guard'][JOBS.findIndex(j=>j[0]===p.j)]||'any';
+const TKMAX=3,BONDT=[1,3,6,10,15],tkDay=()=>S.tk&&S.tk.d===S.day?S.tk:(S.tk={d:S.day,ids:{},n:0}),pLv=p=>Math.min(4,hapLv()+((p.bond||0)>=3?1:0));
+const KEEP={mom:'scarf',dad:'watch',eng:'wrench',farm:'sprout',doc:'bandage',guard:'whistle'};
+function talkLine(p,i){const L=T.talk.lines,cx=T.talk.ctx,c=[],r=roleOf(p,i);
+ if(S.happy<35)c.push(cx.low);if(RAIDS.includes(S.day)||RAIDS.includes(S.day+1))c.push(cx.raid);if(S.food<S.people.length*2)c.push(cx.food);if(i>2&&S.day-(p.d||1)<=2&&S.day>2)c.push(cx.newc);
+ if(phase()===3&&building().length)c.push(cx.build);if(S.proj.done)c.push(cx.clean);if(allyN())c.push(cx.ally);
+ const pool=r==='mom'||r==='dad'?L[r]:(L[r]||[]).concat(L.any);return c.length&&(p.id*7+S.day*13)%10<4?c[(p.id+S.day)%c.length]:pool[(p.id*5+S.day*3)%pool.length]}
+function doTalk(id,c){const i=S.people.findIndex(p=>p.id===id),p=S.people[i],tk=tkDay();if(!p||!i||tk.ids[id]||tk.n>=TKMAX)return;
+ const ln=talkLine(p,i),r=roleOf(p,i),out=[],t=T.talk;tk.ids[id]=1;tk.n++;
+ if(c===0){hapAdd(1);out.push([t.warm,hapV(1),1])}
+ else if(r==='eng'||r==='dad'){S.parts+=1;out.push([t.perk,T.val('parts',1),1])}
+ else if(r==='farm'){S.food+=1;out.push([t.perk,T.val('food',1),1])}
+ else if(r==='guard'){S.ammo=Math.min(12,(S.ammo||0)+1);out.push([t.perk,t.ammo1,1])}
+ else{S.hp=clamp(S.hp+3,0,100);out.push([t.perk,T.val('hp',3),1])}
+ p.tc=(p.tc||0)+1;if(BONDT.filter(x=>p.tc>=x).length>(p.bond||0)){p.bond=(p.bond||0)+1;out.push([t.bondUp(esc(p.n)),'♥'.repeat(p.bond),1]);
+  if(p.bond===3)out.push([t.buddy(esc(p.n)),t.buddyV,1]);
+  if(p.bond===5){const k=KEEP[r];hapAdd(3);if(k&&!S.col[k]){colAdd(k);out.push([t.keep(esc(p.n),colName(k)),T.col.tag,1])}else out.push([t.best(esc(p.n)),hapV(3),1])}}
+ TKR={id,resp:ln[c?4:2],out};save();tune(c?[440,554]:[523,659,784])}
+function talkPanel(cls){const t=T.talk,tk=tkDay(),lv=hapLv(),left=TKMAX-tk.n;
+ if(TKV!=null){const i=S.people.findIndex(p=>p.id===TKV),p=S.people[i];
+  if(p&&TKR&&TKR.id===TKV)return `<h3>${esc(p.n)} · ${p.j}</h3><div class="say">${FACE(Math.min(4,pLv(p)+1))}<p>${TKR.resp}</p></div><ul class="rep">${TKR.out.map(l=>`<li><span>${l[0]}</span><b class="${l[2]?'g':'r'}">${l[1]}</b></li>`).join('')}</ul><div class="row"><button class="yel" id="tkb">${t.back}</button>${cls}</div>`;
+  if(p&&i&&!tk.ids[TKV]&&left>0){const ln=talkLine(p,i);return `<h3>${esc(p.n)} · ${p.j}</h3><div class="say">${FACE(pLv(p))}<p>${ln[0]}</p></div><div class="evo"><button class="ghost" data-tk="0"><b>${ln[1]}</b><small>${t.sWarm}</small></button><button class="ghost" data-tk="1"><b>${ln[3]}</b><small>${t.sAsk}</small></button></div><div class="row"><button class="ghost" id="tkb">${t.back}</button></div>`}}
+ return `<h3>${t.title}</h3><p>${T.hap.state(S.happy,T.hap.lv[lv])} ${T.hap.fx[lv]} ${left>0?t.left(left):t.none}</p><div class="sites">${S.people.map((p,i)=>i?`<div class="site tkp"><b>${FACE(pLv(p))} ${esc(p.n)} · ${p.j}</b><small>${'♥'.repeat(p.bond||0)}${'♡'.repeat(5-(p.bond||0))}${(p.bond||0)>=3?' '+t.buddyV:''}</small><button class="yel" data-tp="${p.id}" ${tk.ids[p.id]||left<=0?'disabled':''}>${tk.ids[p.id]?t.done:t.btn}</button></div>`:'').join('')}</div><div class="row">${cls}</div>`}
+/* 수집 도감 */
+const CI={
+marble:'<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="#6fc3ff" stroke="#222" stroke-width="2.5"/><path d="M12 28q12-14 24-2-12 12-24 2z" fill="#fff" opacity=".75"/><path d="M16 30q8-8 16-1" stroke="#e2553f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="19" r="3" fill="#fff"/></svg>',
+comic:'<svg viewBox="0 0 48 48"><path d="M10 6h26l4 4v32H10z" fill="#ffd84d" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 11l3 6 7-2-4 6 5 5-7 1v7l-5-5-6 4 2-7-6-4 7-2z" fill="#e2553f" stroke="#222" stroke-width="2" stroke-linejoin="round"/><path d="M15 38h18" stroke="#222" stroke-width="2.5" stroke-linecap="round"/></svg>',
+robot:'<svg viewBox="0 0 48 48"><path d="M24 4v5" stroke="#222" stroke-width="2.5"/><circle cx="24" cy="4" r="2.5" fill="#e2553f" stroke="#222" stroke-width="1.5"/><rect x="13" y="9" width="22" height="15" rx="3" fill="#8d99a6" stroke="#222" stroke-width="2.5"/><circle cx="19.5" cy="16" r="2.5" fill="#ffd84d" stroke="#222" stroke-width="1.5"/><circle cx="28.5" cy="16" r="2.5" fill="#ffd84d" stroke="#222" stroke-width="1.5"/><rect x="15" y="26" width="18" height="13" rx="2" fill="#6fc3ff" stroke="#222" stroke-width="2.5"/><path d="M18 39v5M30 39v5M15 30h-5M33 30h4" stroke="#222" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="30" r="3.5" fill="none" stroke="#c98a4a" stroke-width="2.5"/></svg>',
+photo:'<svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="30" rx="2" fill="#fdf6c8" stroke="#222" stroke-width="2.5"/><rect x="10" y="13" width="28" height="19" fill="#9ad7ff" stroke="#222" stroke-width="1.5"/><circle cx="32" cy="18" r="3" fill="#ffd84d"/><circle cx="18" cy="23" r="3" fill="#ffd9b0" stroke="#222" stroke-width="1.5"/><circle cx="26" cy="24" r="2.5" fill="#ffd9b0" stroke="#222" stroke-width="1.5"/><path d="M13 32v-2q0-4 5-4t5 4v2zM22 32v-1q0-4 4-4t4 4v1z" fill="#e2553f" stroke="#222" stroke-width="1.5"/></svg>',
+coin:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#f2c230" stroke="#222" stroke-width="2.5"/><circle cx="24" cy="24" r="12" fill="none" stroke="#c98a1e" stroke-width="2"/><path d="M24 15l2.6 5.6 6 .7-4.5 4.2 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.2 6-.700z" fill="#fff3b0" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+shell:'<svg viewBox="0 0 48 48"><path d="M8 30q0-20 20-22 14 0 14 14 0 10-10 10-7 0-7-7 0-5 5-5" fill="#ffd9c0" stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30q6 12 22 10l8-8" fill="#f2a67a" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22q4-8 12-9M12 28q2-3 6-4" stroke="#c9774a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+compass:'<svg viewBox="0 0 48 48"><rect x="20" y="3" width="8" height="7" rx="2" fill="#c98a4a" stroke="#222" stroke-width="2"/><circle cx="24" cy="26" r="16" fill="#fdfdf8" stroke="#222" stroke-width="2.5"/><circle cx="24" cy="26" r="12" fill="none" stroke="#8d99a6" stroke-width="1.5"/><path d="M24 14l4 12h-8z" fill="#e2553f" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 38l4-12h-8z" fill="#fff" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+musicbox:'<svg viewBox="0 0 48 48"><path d="M8 22l6-12h24l-6 12z" fill="#c98a4a" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><rect x="8" y="22" width="24" height="18" rx="2" fill="#e2553f" stroke="#222" stroke-width="2.5"/><path d="M32 22l6-12v18l-6 12z" fill="#a8432f" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="31" r="4" fill="#ffd84d" stroke="#222" stroke-width="2"/><path d="M43 3v9M43 3l3 2" stroke="#222" stroke-width="2" stroke-linecap="round"/><circle cx="41.5" cy="12" r="2" fill="#222"/></svg>',
+seed:'<svg viewBox="0 0 48 48"><path d="M12 6h24v36H12z" fill="#fdf6c8" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 12h24" stroke="#222" stroke-width="2"/><g fill="#ffd84d" stroke="#222" stroke-width="1.5"><circle cx="24" cy="18.5" r="3.2"/><circle cx="24" cy="33.5" r="3.2"/><circle cx="16.5" cy="26" r="3.2"/><circle cx="31.5" cy="26" r="3.2"/></g><circle cx="24" cy="26" r="4.5" fill="#a8632f" stroke="#222" stroke-width="1.5"/></svg>',
+star:'<svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="3" fill="#2b3a67" stroke="#222" stroke-width="2.5"/><path d="M13 30l7-10 8 6 8-11" stroke="#9ad7ff" stroke-width="1.5" fill="none"/><g fill="#ffd84d"><circle cx="13" cy="30" r="2.5"/><circle cx="20" cy="20" r="2"/><circle cx="28" cy="26" r="2.5"/><circle cx="36" cy="15" r="2"/><circle cx="34" cy="33" r="1.5"/><circle cx="14" cy="15" r="1.5"/></g></svg>',
+gear:'<svg viewBox="0 0 48 48"><g fill="#8d99a6" stroke="#222" stroke-width="2"><rect x="20" y="3" width="8" height="42"/><rect x="3" y="20" width="42" height="8"/><rect x="20" y="3" width="8" height="42" transform="rotate(45 24 24)"/><rect x="3" y="20" width="42" height="8" transform="rotate(45 24 24)"/></g><circle cx="24" cy="24" r="14" fill="#8d99a6" stroke="#222" stroke-width="2.5"/><circle cx="24" cy="24" r="6" fill="#fdfdf8" stroke="#222" stroke-width="2.5"/></svg>',
+anchor:'<svg viewBox="0 0 48 48"><circle cx="24" cy="9" r="4.5" fill="#fdfdf8" stroke="#222" stroke-width="3"/><path d="M24 14v28M15 20h18M8 28q2 14 16 14t16-14" fill="none" stroke="#222" stroke-width="5.5" stroke-linecap="round"/><path d="M24 14v28M15 20h18M8 28q2 14 16 14t16-14" fill="none" stroke="#6fc3ff" stroke-width="2" stroke-linecap="round"/></svg>',
+scarf:'<svg viewBox="0 0 48 48"><path d="M8 14q16-8 32 0v8q-16-8-32 0z" fill="#e2553f" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 18l10 2v22l-5-3-5 3z" fill="#e2553f" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 27h8M27 33h8M14 12v8M21 11v7" stroke="#fff3b0" stroke-width="2.5"/></svg>',
+watch:'<svg viewBox="0 0 48 48"><rect x="18" y="2" width="12" height="44" rx="3" fill="#7a5230" stroke="#222" stroke-width="2.5"/><circle cx="24" cy="24" r="12" fill="#fdfdf8" stroke="#222" stroke-width="2.5"/><path d="M24 17v7l5 3" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="36" y="22" width="4" height="4" rx="1" fill="#8d99a6" stroke="#222" stroke-width="1.5"/></svg>',
+wrench:'<svg viewBox="0 0 48 48"><path d="M31 5a10 10 0 0 0-9 13L6 34l8 8 16-16a10 10 0 0 0 13-9l-7 4-5-5z" fill="#f2c230" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><circle cx="12" cy="36" r="2" fill="#222"/></svg>',
+sprout:'<svg viewBox="0 0 48 48"><path d="M13 29h22l-3 13H16z" fill="#c98a4a" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><rect x="10" y="24" width="28" height="6" rx="2" fill="#a8632f" stroke="#222" stroke-width="2.5"/><path d="M24 24V12" stroke="#3fbf5f" stroke-width="3" stroke-linecap="round"/><path d="M24 17q-10 2-11-8 10-2 11 8zM24 14q9 1 11-8-10-1-11 8z" fill="#7fe06a" stroke="#222" stroke-width="2" stroke-linejoin="round"/></svg>',
+bandage:'<svg viewBox="0 0 48 48"><g transform="rotate(-20 24 24)"><rect x="3" y="16" width="42" height="16" rx="8" fill="#ffd9b0" stroke="#222" stroke-width="2.5"/><rect x="16" y="16" width="16" height="16" fill="#fff" stroke="#222" stroke-width="2"/></g><path d="M24 29q-6-4-4-8 2-2 4 1 2-3 4-1 2 4-4 8z" fill="#e2553f" stroke="#222" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+whistle:'<svg viewBox="0 0 48 48"><path d="M5 16h24v8H5z" fill="#8d99a6" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="27" r="12" fill="#f2c230" stroke="#222" stroke-width="2.5"/><circle cx="30" cy="27" r="4" fill="#fdfdf8" stroke="#222" stroke-width="2"/><path d="M36 16l3-6" stroke="#222" stroke-width="2.5" stroke-linecap="round"/><circle cx="40.5" cy="7" r="3" fill="none" stroke="#222" stroke-width="2"/></svg>'};
+const BADGE={sunny:['#ffd84d','<circle cx="24" cy="23" r="6.5" fill="#fff3b0" stroke="#222" stroke-width="2"/><path d="M24 11v3M24 32v3M12 23h3M33 23h3" stroke="#222" stroke-width="2" stroke-linecap="round"/>'],river:['#6fc3ff','<path d="M14 20q5-4 10 0t10 0M14 28q5-4 10 0t10 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>'],ridge:['#8fbf6a','<path d="M12 31l9-14 5 7 3-4 7 11z" fill="#fff" stroke="#222" stroke-width="2" stroke-linejoin="round"/>'],light:['#ff9f6b','<path d="M21 33l1-14h4l1 14zM19 19h10M22 19v-4h4v4" fill="#fff" stroke="#222" stroke-width="2" stroke-linejoin="round"/><path d="M30 15l5-2M30 17h6" stroke="#fff3b0" stroke-width="2" stroke-linecap="round"/>']};
+const COL=[['marble','ex'],['comic','ex'],['robot','ex'],['photo','ex'],['coin','ex'],['shell','ex2'],['compass','ex2'],['musicbox','ex2'],['seed','ex2'],['star','ex2'],['gear','far'],['anchor','far'],
+ ['r_diary','rel'],['r_herb','rel'],['r_radio','rel'],['r_map','rel'],['r_teddy','rel'],['freq','st'],['labnote','st'],['blueprint','st'],['dawn','st'],
+ ['scarf','bd'],['watch','bd'],['wrench','bd'],['sprout','bd'],['bandage','bd'],['whistle','bd'],['b_sunny','al'],['b_river','al'],['b_ridge','al'],['b_light','al']].map(a=>({k:a[0],c:a[1]}));
+const CCAT=['ex','rel','st','bd','al'],ccat=c=>c==='ex2'||c==='far'?'ex':c,STI={freq:'radio',labnote:'lab',blueprint:'doc',dawn:'sun'};
+const colHas=k=>k.slice(0,2)==='r_'?!!(S.rels||{})[k.slice(2)]:!!(S.col||{})[k],colN=()=>COL.filter(x=>colHas(x.k)).length,colAdd=k=>{(S.col=S.col||{})[k]=S.day};
+const colIcon=k=>k.slice(0,2)==='r_'?EI[RI[k.slice(2)]]:k.slice(0,2)==='b_'?`<svg viewBox="0 0 48 48"><path d="M24 4l16 6v12q0 14-16 22Q8 36 8 22V10z" fill="${BADGE[k.slice(2)][0]}" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/>${BADGE[k.slice(2)][1]}</svg>`:STI[k]?EI[STI[k]]:CI[k];
+const colName=k=>k.slice(0,2)==='r_'?T.rel[k.slice(2)]:k.slice(0,2)==='b_'?T.col.badge(shName(k.slice(2))):T.col.n[k];
+const colDesc=k=>k.slice(0,2)==='b_'?T.col.dBadge:T.col.d[k];
+const colPool=(L,si)=>si&&si.adv?COL.filter(x=>x.c==='far'&&x.k===(si.k==='dam'?'gear':'anchor')&&!colHas(x.k)).map(x=>x.k):COL.filter(x=>(x.c==='ex'||(x.c==='ex2'&&L>=4))&&!colHas(x.k)).map(x=>x.k);
+Object.keys(CI).forEach(k=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CI[k].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));IMG['C_'+k]=im});
+function codexPanel(cls){const t=T.col,n=colN(),sel=CXV&&COL.find(x=>x.k===CXV),of=c=>COL.filter(x=>ccat(x.c)===c);
+ const det=sel?(colHas(sel.k)?`<div class="say"><i class="cxi">${colIcon(sel.k)}</i><p><b>${colName(sel.k)}</b><br>${colDesc(sel.k)}</p></div>`:`<div class="say"><i class="cxi no">?</i><p><b>${t.unknown}</b><br>${t.hint[sel.c]}</p></div>`):`<p>${t.info}</p>`;
+ return `<h3>${t.title} ${n} / ${COL.length}</h3>${det}${CCAT.map(c=>`<h4 class="cxh">${t.cat[c]} ${of(c).filter(x=>colHas(x.k)).length} / ${of(c).length}</h4><div class="cxg">${of(c).map(x=>`<button class="cx ${colHas(x.k)?'':'no'} ${CXV===x.k?'sel':''}" data-cx="${x.k}" aria-label="${colHas(x.k)?esc(colName(x.k)):t.unknown}">${colHas(x.k)?colIcon(x.k):'?'}</button>`).join('')}</div>`).join('')}<div class="row">${cls}</div>`}
+/* 밤마다: 행복도 변화, 단짝의 도움, 동맹의 선물, 도감 선물 */
+function lifeNight(add,st){const t=T.hap;let d=0;
+ if(st.starv)d-=5;else if(S.food>=S.people.length*2)d+=1;if(st.dark)d-=3;if(has('multi'))d+=1;if(Object.keys(S.dmg).length)d-=1;
+ if(S.proj.done&&!S.fl.hapClean){S.fl.hapClean=1;d+=10}
+ d-=Math.round((S.happy-60)/6);
+ if(d){hapAdd(d);add(d>0?t.nightUp:st.starv||st.dark?t.nightBad:t.nightCalm,hapV(d),d>0?1:0)}
+ const lv=hapLv();if(lv===4){S.hp+=3;add(t.great,T.val('hp',3),1)}else if(lv===1){S.hp=Math.max(1,S.hp-2);add(t.sad,T.val('hp',-2),0)}else if(lv===0){S.hp=Math.max(1,S.hp-4);add(t.gloom,T.val('hp',-4),0)}
+ if(S.happy>=60){const b={parts:0,food:0,hp:0};S.people.forEach((p,i)=>{if((p.bond||0)<3)return;const r=roleOf(p,i);if(r==='eng'||r==='dad')b.parts++;else if(r==='farm')b.food++;else if(r==='doc'||r==='mom')b.hp+=2});
+  const v=['parts','food','hp'].filter(k=>b[k]).map(k=>{S[k]+=b[k];return T.val(k,b[k])});if(v.length)add(t.buddy,v.join(' · '),1)}
+ shKnown().forEach(k=>{const o=S.dip.sh[k],g=SHW[k][1];if(o.ally&&S.day>o.ally&&(S.day-o.ally)%3===0){const n=g==='hp'?8:3;S[g]+=n;add(T.dip.allyGift(shName(k)),T.val(g,n),1)}});
+ const m=Math.floor(colN()/5);if(m>(S.colm||0)){S.colm=m;S.parts+=5;hapAdd(4);add(T.col.mile(m*5),`${T.val('parts',5)} · ${hapV(4)}`,1)}}
+/* 기지 화면의 새 단추들 */
+function lifeBind(re,on){
+ on('tk',()=>{TKV=null;TKR=null;re(SEL==='tk'?null:'tk')});on('cx',()=>{CXV=null;re(SEL==='cx'?null:'cx')});on('tkb',()=>{TKV=null;TKR=null;re('tk')});
+ scr.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{TKV=+b.dataset.tp;TKR=null;beep(520,.05);re('tk')});
+ scr.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{doTalk(TKV,+b.dataset.tk);re('tk')});
+ scr.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{CXV=b.dataset.cx;beep(520,.05);re('cx')});
+ on('tt0',()=>{DTAB=0;re('tr')});on('tt1',()=>{DTAB=1;re('tr')});
+ scr.querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{dipAct(b.dataset.dg,b.dataset.k);re('tr')})}
 function night(){
  if(S.ns)return base();
  if(S.evd!==S.day){S.evd=S.day;S.pe=rollEvent();if(S.pe==='door')S.pg=Math.random()<.68?1:0;save()}
@@ -953,8 +1082,9 @@ function night(){
  if(on.farm){S.food+=2;add('재배실에서 채소를 거뒀다','식량 +2',1)}
  if(jobs('농부')){S.food+=2*jobs('농부');add('농부가 먹을거리를 마련했다',`식량 +${2*jobs('농부')}`,1)}
  if(jobs('기술자')){S.parts+=jobs('기술자');add('기술자가 고장 난 물건을 고쳤다',`부품 +${jobs('기술자')}`,1)}
- const eat=S.people.length;if(S.food>=eat){S.food-=eat;add(`${eat}명이 저녁을 먹었다`,`식량 -${eat}`,1)}else{S.food=0;S.hp-=15;add('식량이 모자라 모두 굶주렸다','체력 -15',0)}
+ const eat=S.people.length;if(S.food>=eat){S.food-=eat;add(`${eat}명이 저녁을 먹었다`,`식량 -${eat}`,1)}else{S.food=0;S.hp-=15;S._starv=1;add('식량이 모자라 모두 굶주렸다','체력 -15',0)}
  let heal=5+(has('multi')?3:0)+(on.hosp?8:0)+4*jobs('의사');S.hp+=heal;add('침실에서 푹 쉬었다',`체력 +${heal}`,1);
+ lifeNight(add,{starv:S._starv,dark:pw<0});S._starv=0;
  const Lv=Math.min(lvl(),6)+Math.max(0,lvl()-6)/3,r=Math.random(),pS=Lv>1?.14+.03*Lv:0;
  if(r<pS){if(S.proj.done)add(T.adv.clean,T.safe,1);else if(has('wall'))add('방사능 폭풍이 몰아쳤지만 강화한 차단벽이 막아 냈다','피해 없음',1);else{const d=Math.ceil((8+2*Lv)*(on.hosp?.5:1));S.hp-=d;add('방사능 폭풍이 벽 틈으로 스며들었다',`체력 -${d}`,0)}}
  else if(Lv>1&&r<pS+.12){if(S.dog)add(T.dogRat[0],T.dogRat[1],1);else if(has('vault'))add('쥐가 나타났지만 비밀 창고는 안전했다','피해 없음',1);else{const d=Math.min(1+Math.floor(Lv/2),S.food);S.food-=d;add('돌연변이 쥐가 식량을 갉아 먹었다',`식량 -${d}`,0)}}
@@ -1007,7 +1137,7 @@ document.addEventListener('keydown',e=>{if(!G||G.over||!G.cv.isConnected)return;
 document.addEventListener('keyup',e=>{if(G)G.keys[e.key]=0});
 
 /* ---------- 지상 탐험: 레벨이 오를수록 지도가 넓어지고 위험해진다 ---------- */
-const TC={food:'#e2553f',parts:'#8d99a6',pow:'#f2c230',bag:'#3b6fb5',med:'#f4f4f0',ammo:'#a3b35a',chip:'#3fbf9f'},TN={food:'식량',parts:'부품',pow:'전기',bag:'가방',med:'약품',ammo:'탄약',chip:'칩'};
+const TC={food:'#e2553f',parts:'#8d99a6',pow:'#f2c230',bag:'#3b6fb5',med:'#f4f4f0',ammo:'#a3b35a',chip:'#3fbf9f',col:'#9ad7ff'},TN={food:'식량',parts:'부품',pow:'전기',bag:'가방',med:'약품',ammo:'탄약',chip:'칩'};
 const MOB={sl:{hp:4,img:'SLIME',w:52,h:46,det:170,v:82,rad:14,drop:1,kb:46},rt:{hp:3,img:'RAT',w:56,h:37,det:240,v:142,rad:0,drop:1,kb:20},br:{hp:14,img:'BRUTE',w:74,h:81,det:260,v:56,rad:26,drop:2,kb:76}};
 function scav(){
  const L=lvl(),SI=SITES.find(x=>x.k===(S.site||'base')&&(x.k==='base'||S.sites[x.k]||(x.adv&&advDone(x.adv))))||SITES[0],V=Object.assign({},LV[L],SI.sky?{sky:SI.sky,gnd:SI.gnd}:{},SI.w?{w:SI.w,h:SI.h,n:SI.n}:{},{cl:LV[L].cl+(SI.cl||0),sl:LV[L].sl+(SI.sl||0),rt:LV[L].rt+(SI.rt||0),br:LV[L].br+(SI.br||0)});M.mode='act';
@@ -1023,6 +1153,7 @@ function scav(){
  if(L>=3)mark('parts','공장',V.w*.46,V.h>480?V.h-330:170);
  if(L>=4)mark('pow','발전소',V.w-200,V.h-210);
  if(SI.loot){mark(SI.loot,SI.n,V.w-190,V.h>480?Math.round(V.h*.45):300);for(let i=0,n=SI.adv?1:2+Math.floor(L/2);i<n;i++){const [x,y]=spot(380);g.items.push({x,y,t:SI.loot,v:1,ph:rand(0,6)})}}
+ g.col=null;{const cp=colPool(L,SI);if(S.day>=2&&cp.length&&Math.random()<(SI.adv?.8:.4)){const [x,y]=spot(Math.min(480,V.w*.5));g.items.push({x,y,t:'col',k:pick(cp),v:0,ph:rand(0,6)})}}
  g.rel=null;{const rp=REL.filter(k=>!(S.rels||{})[k]);if(S.day>=2&&rp.length&&(Math.random()<.5||(S.day>=3&&!Object.keys(S.rels||{}).length))){const [x,y]=spot(Math.min(420,V.w*.5));g.items.push({x,y,t:'rel',k:pick(rp),v:0,ph:rand(0,6)})}}
  if(S.cache){const cx=Math.round(V.w*.7),cy=Math.round(V.h*.5);mark('parts',T.cacheName,cx,cy);put(cx-27,cy+104,'food');put(cx+27,cy+104,'food');g.cacheUsed=true}
  const Lc=Math.min(L,6)+Math.max(0,L-6)*.4;g.clouds=[];for(let i=0;i<V.cl;i++){const [x,y]=spot(260);g.clouds.push({x,y,r:rand(44,60+Lc*3),vx:rand(-1,1)*(18+Lc*4),vy:rand(-1,1)*(13+Lc*3),ph:rand(0,6)})}
@@ -1041,11 +1172,11 @@ function scavEnd(g,why){if(g.over)return;g.over=true;const home=why==='home',k=h
  const joined=home&&g.sur&&g.sur.got?{n:pick(NAMES.filter(x=>!S.people.some(p=>p.n===x))),j:pick(JOBS)[0]}:null;
  banner(g,home?'무사 귀환!':why==='rad'?'방사능 위험!':'시간 초과!',home?'':'허둥지둥 돌아오느라 짐의 절반을 잃었다');home?tune([523,659,784,1047]):beep(140,.4,'sawtooth');
  S.food+=got.food;S.parts+=got.parts;S.pow+=got.pow;const sp={};['med','ammo','chip','tech'].forEach(t=>sp[t]=Math.floor(g.bag[t]*k));g.spg=sp;S.ammo=Math.min(12,(S.ammo||0)+sp.ammo);S.chips=(S.chips||0)+sp.chip;S.tech+=sp.tech||0;S.hp=clamp(S.hp-hpLoss+sp.med*5,0,100);S.did=true;S.stat.runs++;S.stat.crates+=got.food+got.parts+got.pow;
- if(home&&g.rel)S.pr=g.rel;if(g.cacheUsed)S.cache=0;if(joined)addPerson(joined,'scav');save();
+ if(home&&g.rel)S.pr=g.rel;if(home&&g.col&&!colHas(g.col)){colAdd(g.col);g.colGot=g.col}if(g.cacheUsed)S.cache=0;if(joined)addPerson(joined,'scav');save();
  setTimeout(()=>{if(g!==G)return;if(S.hp<=0){S.over=true;save();return end(false)}
   paper(true);hud(`DAY ${S.day} · 탐험 결과`);
   scr.innerHTML=`${statBar()}<h2 class="big hw" style="position:relative;margin-top:10px">${home?'무사 귀환!':why==='rad'?'방사능에 쓰러질 뻔했다':'시간이 모자랐다'}</h2>
-  <ul class="rep"><li><span>식량 상자</span><b class="g">+${got.food}</b></li><li><span>부품 상자</span><b class="g">+${got.parts}</b></li><li><span>전기 배터리</span><b class="g">+${got.pow}</b></li>${['med','ammo','chip','tech'].filter(t=>g.spg[t]).map(t=>`<li><span>${T.sp[t][0]}</span><b class="g">${T.sp[t][1]}${g.spg[t]*T.sp[t][2]}</b></li>`).join('')}
+  <ul class="rep"><li><span>식량 상자</span><b class="g">+${got.food}</b></li><li><span>부품 상자</span><b class="g">+${got.parts}</b></li><li><span>전기 배터리</span><b class="g">+${got.pow}</b></li>${g.colGot?`<li><span>${T.col.found}</span><b class="g">${colName(g.colGot)}</b></li>`:''}${['med','ammo','chip','tech'].filter(t=>g.spg[t]).map(t=>`<li><span>${T.sp[t][0]}</span><b class="g">${T.sp[t][1]}${g.spg[t]*T.sp[t][2]}</b></li>`).join('')}
   ${g.rel?`<li><span>${home?T.relGot(T.rel[g.rel]):T.relLost(T.rel[g.rel])}</span><b class="${home?'g':'r'}">${home?T.relTonight:T.relNext}</b></li>`:''}${g.killed?`<li><span>${GUNS[S.gun].n}로 물리친 돌연변이</span><b class="g">${g.killed}마리</b></li>`:''}${g.bagFound?`<li><span>큰 배낭을 찾았다</span><b class="g">가방 +${g.bagFound*3}칸</b></li>`:''}
   <li><span>쬔 방사능 ${Math.round(g.rad)}%</span><b class="${hpLoss?'r':'g'}">체력 -${hpLoss}</b></li>
   ${joined?`<li><span>생존자 ${joined.n}을(를) 구했다! 직업은 ${joined.j} (${JOBS.find(j=>j[0]===joined.j)[1]})</span><b class="g">식구 +1</b></li>`:g.sur&&g.sur.got?'<li><span>생존자와 함께 돌아오지 못했다</span><b class="r">다음 기회에</b></li>':''}</ul>
@@ -1062,7 +1193,7 @@ function scavUpdate(g,dt){
  g.time-=dt;g.hitT-=dt;
  const hd=Math.hypot(g.x-g.hx,g.y-g.hy);if(hd>100)g.left=true;
  g.full-=dt;const held=()=>Object.values(g.bag).reduce((a,b)=>a+b,0);
- g.items=g.items.filter(o=>{if(Math.hypot(o.x-g.x,o.y-g.y)<32){if(o.t==='rel'){g.rel=o.k;banner(g,T.relFound,T.rel[o.k]);tune([659,784,988,1319]);boom(g,o.x,o.y,26,['#ffd84d','#fff']);return false}if(o.t==='bag'){g.cap+=3;g.bagFound++;S.bagx=(S.bagx||0)+3;banner(g,'큰 배낭 발견!','가방이 3칸 늘었다');tune([523,659,784,1047]);boom(g,o.x,o.y,20,['#6fc3ff','#fff']);return false}if(held()+o.v>g.cap){if(g.full<=0){g.full=1.2;pop(g,g.x,g.y-60,'가방이 꽉 찼다!','#ffd84d')}return true}g.bag[o.t]+=o.v;pop(g,o.x,o.y-16,`${TN[o.t]} +${o.v}`,'#fff');boom(g,o.x,o.y,10,[TC[o.t],'#fff']);beep(o.v>1?880:660,.07);return false}return true});
+ g.items=g.items.filter(o=>{if(Math.hypot(o.x-g.x,o.y-g.y)<32){if(o.t==='col'){g.col=o.k;banner(g,T.col.found,colName(o.k));tune([784,988,1175,1568]);boom(g,o.x,o.y,26,['#9ad7ff','#fff']);return false}if(o.t==='rel'){g.rel=o.k;banner(g,T.relFound,T.rel[o.k]);tune([659,784,988,1319]);boom(g,o.x,o.y,26,['#ffd84d','#fff']);return false}if(o.t==='bag'){g.cap+=3;g.bagFound++;S.bagx=(S.bagx||0)+3;banner(g,'큰 배낭 발견!','가방이 3칸 늘었다');tune([523,659,784,1047]);boom(g,o.x,o.y,20,['#6fc3ff','#fff']);return false}if(held()+o.v>g.cap){if(g.full<=0){g.full=1.2;pop(g,g.x,g.y-60,'가방이 꽉 찼다!','#ffd84d')}return true}g.bag[o.t]+=o.v;pop(g,o.x,o.y-16,`${TN[o.t]} +${o.v}`,'#fff');boom(g,o.x,o.y,10,[TC[o.t],'#fff']);beep(o.v>1?880:660,.07);return false}return true});
  if(g.sur){if(!g.sur.got&&Math.hypot(g.sur.x-g.x,g.sur.y-g.y)<36){g.sur.got=true;banner(g,'생존자 발견!','함께 입구로 돌아가자');tune([660,880])}
   if(g.sur.got){g.sur.x+=(g.x-32*g.face-g.sur.x)*Math.min(1,dt*5);g.sur.y+=(g.y+4-g.sur.y)*Math.min(1,dt*5)}}
  g.inRad=false;g.clouds.forEach(c=>{c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.x<120||c.x>g.ww-20)c.vx*=-1;if(c.y<120||c.y>g.wh-20)c.vy*=-1;
@@ -1108,7 +1239,7 @@ function scavDraw(g){const c=g.c,t=g.t,V=g.V,cx=g.camx,cy=g.camy,vis=(x,y,m)=>x>
  c.fillStyle='#3f6b3a';[[-40,-10],[36,-14],[-30,16]].forEach(([a,b])=>{c.beginPath();c.arc(HX+a,HY+b,13,0,7);c.fill()});
  c.fillStyle='#fff';c.font='15px Jua,sans-serif';c.textAlign='center';c.fillText(g.left?'입구로 돌아오기':'기지 입구',HX,HY+46);
  g.items.forEach(o=>{if(!vis(o.x,o.y,40))return;const b=Math.sin(t*4+o.ph)*3;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(o.x,o.y+16,16,5,0,0,7);c.fill();
-  if(o.t==='rel'){const p=.5+.5*Math.sin(t*5+o.ph);c.fillStyle=`rgba(255,216,77,${.28+.22*p})`;c.beginPath();c.arc(o.x,o.y-2+b,26+p*5,0,7);c.fill();c.strokeStyle=`rgba(255,255,255,${.5+.4*p})`;c.lineWidth=2;for(let i=0;i<4;i++){const a=t*1.5+i*1.571;c.beginPath();c.moveTo(o.x+Math.cos(a)*24,o.y-2+b+Math.sin(a)*24);c.lineTo(o.x+Math.cos(a)*31,o.y-2+b+Math.sin(a)*31);c.stroke()}const im=IMG['R_'+o.k];if(im&&im.complete&&im.naturalWidth)c.drawImage(im,o.x-19,o.y-22+b,38,38);return}
+  if(o.t==='col'){const p=.5+.5*Math.sin(t*5+o.ph);c.fillStyle=`rgba(154,215,255,${.32+.24*p})`;c.beginPath();c.arc(o.x,o.y-2+b,24+p*5,0,7);c.fill();const im=IMG['C_'+o.k];if(im&&im.complete&&im.naturalWidth)c.drawImage(im,o.x-18,o.y-21+b,36,36);return}if(o.t==='rel'){const p=.5+.5*Math.sin(t*5+o.ph);c.fillStyle=`rgba(255,216,77,${.28+.22*p})`;c.beginPath();c.arc(o.x,o.y-2+b,26+p*5,0,7);c.fill();c.strokeStyle=`rgba(255,255,255,${.5+.4*p})`;c.lineWidth=2;for(let i=0;i<4;i++){const a=t*1.5+i*1.571;c.beginPath();c.moveTo(o.x+Math.cos(a)*24,o.y-2+b+Math.sin(a)*24);c.lineTo(o.x+Math.cos(a)*31,o.y-2+b+Math.sin(a)*31);c.stroke()}const im=IMG['R_'+o.k];if(im&&im.complete&&im.naturalWidth)c.drawImage(im,o.x-19,o.y-22+b,38,38);return}
   if(o.v>1){c.fillStyle=`rgba(255,216,77,${.3+.2*Math.sin(t*6+o.ph)})`;c.beginPath();c.arc(o.x,o.y+b,o.v>2?32:26,0,7);c.fill()}
   c.fillStyle=TC[o.t];rrect(c,o.x-15,o.y-14+b,30,28,6);c.fill();c.strokeStyle='#222';c.lineWidth=2.5;rrect(c,o.x-15,o.y-14+b,30,28,6);c.stroke();
   c.fillStyle='#222';c.font='15px Jua,sans-serif';c.textAlign='center';c.fillText(LT[o.t]||'?',o.x,o.y+6+b);
@@ -1152,7 +1283,7 @@ function defense(r){
  g.x=104;g.y=g.py=260;g.r=r;g.door=g.dmax=100+25*(S.dr||0)+(S.fl.brace===S.day?50:0);g.en=[];g.bul=[];g.sp=[];g.q=[];g.fire=.6;g.spT=1.6;g.kills=0;g.dmg=arms?2:1;g.mis=(arms?3:0)+(S.ammo||0);g.slow=(has('cctv')&&S.pow>0?.8:1)*(1+.1*(Math.min(r,5)-1)+.04*Math.max(0,r-5));
  for(let i=0,n=12+Math.min(r,5)*9+Math.max(0,r-5)*5;i<n;i++){const x=Math.random();g.q.push(x<.5?'a':x<.74?'b':r<2?'a':x<.86?'d':'c')}
  if(r===3||(r>=5&&!last))g.q.splice(Math.floor(g.q.length*.7),0,'mini');if(r>=7)g.q.splice(Math.floor(g.q.length*.35),0,'mini');if(last){g.q.splice(Math.floor(g.q.length*.5),0,'mini');g.q.push('boss')}g.total=g.q.length;
- g.tur=[];for(let i=0,n=guards()+(S.tur||0)+(last&&S.fl.allies||0);i<n;i++)g.tur.push({y:140+i*(260/Math.max(1,n-1)),cool:rand(.3,1)});if(g.tur.length===1)g.tur[0].y=270;
+ g.tur=[];for(let i=0,n=guards()+(S.tur||0)+(last&&S.fl.allies||0)+Math.min(2,allyN());i<n;i++)g.tur.push({y:140+i*(260/Math.max(1,n-1)),cool:rand(.3,1)});if(g.tur.length===1)g.tur[0].y=270;
  g.missile=()=>{if(g.over||!g.mis)return;g.mis--;const b=$('#mis');if(b){b.textContent=`미사일 ${g.mis}`;b.disabled=!g.mis}g.shake=.5;banner(g,'미사일 발사!');tune([196,147,98]);g.en.forEach(e=>{boom(g,e.x,e.y,18,['#ffb347','#e2553f','#fff'],220);dhit(g,e,20)})};
  if($('#mis'))$('#mis').onclick=g.missile;
  g.update=defUpdate;g.draw=defDraw;banner(g,last?'마지막 습격!':`${r}번째 습격!`,r>=2?'침 뱉는 주황 돌연변이를 먼저 잡아라':'돌연변이 무리가 몰려온다');
@@ -1161,8 +1292,8 @@ const big=e=>e.type==='boss'||e.type==='mini';
 function dhit(g,e,d){if(e.dead)return;e.hp-=d;e.fl=.12;if(e.hp<=0){e.dead=true;const T=ET[e.type];boom(g,e.x,e.y,big(e)?60:16,e.type==='d'?['#f08a2a','#ffd9a0','#fff']:['#6fdc4b','#c6ff9f','#fff'],big(e)?260:150);pop(g,e.x,e.y-20,'+'+T.pt,'#ffd84d',big(e)?34:20);g.kills++;beep(big(e)?80:210,.16,'sawtooth');if(big(e))g.shake=.6}}
 function defEnd(g,ok){if(g.over)return;g.over=true;banner(g,ok?'방어 성공!':'문이 뚫렸다!');ok?tune([523,659,784,1047,1319]):beep(110,.5,'sawtooth');
  if(ok)for(let i=0;i<6;i++)setTimeout(()=>boom(g,rand(120,600),rand(100,320),24,['#ffd84d','#e2553f','#3fbf5f','#fff','#6fc3ff'],220),i*170);
- const L=[];if(ok){const p=3+g.r*2;S.parts+=p;S.stat.won++;L.push(['돌연변이가 흘린 고철을 주웠다',`부품 +${p}`,1]);if((S.bagx||0)<12){S.bagx=(S.bagx||0)+3;L.push(['쓰러진 돌연변이 옆에서 군용 배낭을 주웠다','가방 +3칸',1])}}
- else{S.stat.lost++;const d=has('shel')?12:25;S.hp=clamp(S.hp-d,0,100);L.push([has('shel')?'방공호로 피해 큰 피해를 막았다':'기지 안까지 돌연변이가 들어왔다',`체력 -${d}`,0]);
+ const L=[];if(ok){const p=3+g.r*2;S.parts+=p;S.stat.won++;hapAdd(4);L.push([T.hap.raidWin,hapV(4),1]);L.push(['돌연변이가 흘린 고철을 주웠다',`부품 +${p}`,1]);if((S.bagx||0)<12){S.bagx=(S.bagx||0)+3;L.push(['쓰러진 돌연변이 옆에서 군용 배낭을 주웠다','가방 +3칸',1])}}
+ else{S.stat.lost++;hapAdd(-8);L.push([T.hap.raidLose,hapV(-8),0]);const d=has('shel')?12:25;S.hp=clamp(S.hp-d,0,100);L.push([has('shel')?'방공호로 피해 큰 피해를 막았다':'기지 안까지 돌연변이가 들어왔다',`체력 -${d}`,0]);
   if(has('vault'))L.push(['비밀 창고의 식량은 무사했다','피해 없음',1]);else{const f=Math.ceil(S.food/2);S.food-=f;L.push(['식량을 빼앗겼다',`식량 -${f}`,0])}}
  if(g.door<g.dmax*.5&&S.dr>0){S.dr--;L.push([T.drHit,T.lost1,0])}if(g.door<g.dmax*.3&&S.tur>0){S.tur--;L.push([T.turHit,T.lost1,0])}
  if(!ok){const o=Object.keys(S.rooms).filter(k=>!['door','bed'].includes(k)&&!S.dmg[k]);if(o.length){const k=pick(o);S.dmg[k]=1;L.push([T.raidBroke(RM_(k).n),T.needFix,0])}}
@@ -1362,6 +1493,63 @@ LV.push({n:'재의 평원',w:1800,h:1080,cl:11,sl:3,rt:2,br:1,sky:['#3a3a44','#8
 SITES.push({k:'dam',n:'무너진 댐',adv:'garage',fuel:2,loot:'tech',w:2160,h:1080,cl:2,br:1,sky:['#3f5a66','#a9c4cc'],gnd:['#5d6a6a','#2c3434'],e:'차로만 갈 수 있는 먼 곳. 희귀 기술 부품과 배터리가 있어요.'},
  {k:'port',n:'버려진 항구',adv:'garage',fuel:3,loot:'tech',w:2400,h:1080,cl:1,rt:2,sl:1,sky:['#35506e','#9fc0d8'],gnd:['#62686e','#2d3136'],e:'컨테이너가 가득한 항구. 희귀 기술 부품이 많지만 쥐도 많아요.'});
 T.sp.tech=['희귀 기술 부품','기술 부품 +',1];TC.tech='#b78cff';TN.tech='기술';LT.tech='기';
+Object.assign(T,{talkBtn:'대화',colBtn:'도감',howLife:'사람들과 대화하면 기지가 행복해지고, 다른 쉘터와 친해지면 동맹이 돼요. 수집 도감도 채워 보세요.',
+ hap:{n:'행복',lv:['우울','시무룩','보통','좋음','신남'],fx:['공사와 연구가 절반 속도예요.','밤마다 체력이 조금 줄어요.','','','밤마다 체력 +3, 연구와 정화가 빨라져요.'],state:(n,l)=>`기지 행복 ${n} (${l}).`,
+  up:'기지 분위기가 밝아졌다',down:'기지 분위기가 어두워졌다',nightUp:'배불리 먹고 편히 쉬어 분위기가 좋아졌다',nightBad:'배고픔과 어둠에 분위기가 가라앉았다',nightCalm:'들뜬 마음이 차분히 가라앉았다',
+  great:'모두 신이 나서 기운이 넘친다',sad:'다들 시무룩해 잠을 설쳤다',gloom:'기지가 우울해 아무도 기운이 없다',buddy:'단짝들이 맡은 일을 더 해냈다',raidWin:'습격을 막아 내 모두 환호했다',raidLose:'습격에 당해 모두 겁을 먹었다',rest:'푹 쉬며 다 같이 웃었다',join:'새 식구가 와서 기지가 북적인다',
+  hintLow:'기지 분위기가 가라앉았어요. 하루 쉬거나 사람들과 대화해 봐요.'},
+ talk:{title:'사람들과 대화',btn:'말 걸기',done:'오늘은 이야기했어요',back:'다른 사람과 이야기',left:n=>`오늘 ${n}명과 더 이야기할 수 있어요.`,none:'오늘은 이야기를 다 나눴어요.',
+  sWarm:'마음을 전해요 (행복 +1)',sAsk:'도움말을 듣고 작은 도움을 받아요',warm:'따뜻한 말에 분위기가 밝아졌다',perk:'고맙다며 작은 도움을 주었다',ammo1:'탄약 +1',
+  bondUp:n=>`${n}의 마음이 열렸다`,buddy:n=>`${n}의 응원 : 밤마다 맡은 일을 더 해낸다`,buddyV:'단짝',keep:(n,i)=>`${n}의 선물 : ${i}`,best:n=>`${n}의 믿음이 더없이 깊다`,
+  lines:{
+   mom:[['오늘은 좀 쉬었니? 대장 노릇 하느라 힘들지.','엄마가 있어서 괜찮아요.','그 말 들으니 엄마도 힘이 나네. 고마워.','엄마도 좀 쉬세요.','그래, 잠깐 눈 붙일게. 너도 힘든 날 다음엔 하루 쉬어 가렴. 쉬면 체력이 10 올라.'],
+    ['저녁은 뭘 해 먹을까? 재배실 채소가 잘 자랐더라.','엄마 요리면 뭐든 좋아요.','호호, 그럼 오늘은 특별히 채소 볶음이다!','식량을 아껴야 해요.','맞아. 식량은 사람 수의 두 배쯤 남겨 두면 다들 마음이 놓인단다.'],
+    ['밖에 나갈 때 방사능 수치 꼭 보고 다니렴.','걱정 마세요, 조심할게요.','네가 무사히 돌아오는 게 제일 큰 선물이야.','초록 구름은 피해 다녀요.','그래. 수치가 빨갛게 변하면 욕심내지 말고 바로 돌아오는 거다.'],
+    ['가끔 옛날 집 생각이 나. 마당에 감나무가 있었는데.','우리가 다시 심으면 돼요.','그래. 지상이 깨끗해지면 제일 먼저 감나무를 심자.','지금은 여기가 우리 집이에요.','네 말이 맞다. 다목적 방이 있으면 다들 기분이 한결 나아질 거야.']],
+   dad:[['발전기 소리가 오늘은 고르네. 기름칠한 보람이 있어.','아빠 덕분이에요.','하하, 대장님 칭찬을 다 듣고. 기분 좋은데?','전기가 모자라진 않아요?','병원, 재배실, CCTV실이 밤마다 전기를 1씩 쓴단다. 늘 5쯤은 남겨 두자.'],
+    ['문은 내가 지킬 테니 너는 탐험에만 집중해.','아빠가 있어 든든해요.','그럼. 아빠는 절대 문을 내주지 않아.','문을 더 튼튼하게 할까요?','좋지. 강화에서 문 보강과 포탑을 올려 두면 습격이 훨씬 쉬워져.'],
+    ['네가 그린 벙커 설계도 기억나니? 딱 이렇게 생겼었지.','진짜 짓게 될 줄 몰랐어요.','네 그림이 우리를 살린 거야. 자랑스럽다.','다음엔 뭘 지을까요?','CCTV실이 있으면 습격이 며칠 남았는지 미리 알 수 있어.'],
+    ['오늘 탐험은 어디로 갈 생각이야?','아빠 생각은 어때요?','멀리 갈수록 좋은 상자가 있더라. 대신 시간을 잘 봐야 해.','가방이 차면 바로 돌아올게요.','그래. 시간 안에 입구로 못 돌아오면 짐의 절반을 잃으니까.']],
+   eng:[['부품만 있으면 뭐든 고칠 수 있어요. 고장 난 방은 없나요?','늘 고마워요.','별말씀을요. 기계 만지는 게 제일 즐거운걸요.','고장 나면 바로 말할게요.','고장 난 방은 건설비의 절반이면 고쳐요. 미루면 손해예요.'],
+    ['기술자가 한 명 더 있으면 일이 훨씬 빨라질 텐데요.','혼자서도 대단해요.','하하, 그 말에 힘이 나네요.','사람을 더 찾아볼게요.','기술자가 둘이면 지하 2층 공사를 두 곳에서 한꺼번에 할 수 있어요.'],
+    ['포탑 조준 장치를 손봤어요. 이제 더 잘 맞을 거예요.','믿음직해요!','습격 날엔 제 포탑만 믿으세요.','포탑을 더 달까요?','포탑은 부품 6개, 문 보강은 8개예요. 습격 전에 올려 두면 좋아요.']],
+   farm:[['오늘 딴 토마토가 정말 달아요. 하나 드셔 보실래요?','와, 맛있어요!','그렇죠? 흙이 좋아졌나 봐요.','식량이 얼마나 나와요?','저 혼자 하루에 식량 2를 만들어요. 재배실에 전기가 들어오면 2가 더 나오고요.'],
+    ['씨앗이 조금만 더 있으면 밭을 넓힐 수 있을 텐데.','덕분에 배불리 먹어요.','그 말이 제일 듣기 좋네요.','큰 농장을 지으면요?','대형 지하 농장이 생기면 매일 식량이 4씩 나오고, 농부마다 2씩 더 나와요.'],
+    ['밤에 쥐가 돌아다니는 소리가 나서 걱정이에요.','같이 지켜봐요.','네, 대장님이 계시니 마음이 놓여요.','쥐를 막을 방법이 있을까요?','비밀 창고가 있으면 쥐가 와도 식량이 안전해요. 강아지도 쥐를 쫓아 줘요.']],
+   doc:[['다들 건강해 보여 다행이에요. 대장님은 아픈 데 없어요?','선생님 덕분에 튼튼해요.','그 말에 저도 기운이 나요.','좀 피곤해요.','하루 쉬면 체력이 10 올라요. 무리한 날 다음엔 쉬어 가세요.'],
+    ['방사능 약이 조금 더 있으면 좋겠어요.','제가 찾아올게요.','고마워요. 조심히 다녀와요.','병원에 전기가 필요하죠?','네, 병원에 전기가 들어오면 밤마다 체력이 8씩 더 회복돼요.'],
+    ['연구소가 생기면 방사능을 치료하는 법을 찾을 수 있을 거예요.','선생님이라면 할 수 있어요.','꼭 해낼게요. 아이들이 지상에서 뛰어놀 수 있게.','연구는 얼마나 걸려요?','의사가 있으면 연구가 밤마다 훨씬 빨라요. 희귀 기술 부품을 가져오면 더 빨라지고요.']],
+   guard:[['밤새 문 앞을 지켰어요. 아무 일 없었습니다.','수고 많았어요.','대장님이 알아주시니 피곤이 싹 가시네요.','습격은 언제 올까요?','10일부터 닷새마다 옵니다. 30일 뒤로는 엿새마다예요.'],
+    ['돌연변이는 문만 노려요. 문이 버티면 우리가 이깁니다.','함께라서 든든해요.','제 뒤에만 계세요!','큰 놈이 오면요?','미사일은 큰 놈이 가까이 왔을 때 쏘세요. 탄약은 군부대에 많습니다.'],
+    ['훈련 삼아 팔굽혀펴기를 100개 했습니다.','우와, 대단해요!','하하, 대장님도 같이 하실래요?','저는 탐험으로 운동해요.','탐험할 때 총이 있으면 훨씬 안전합니다. 강화에서 무기를 만드세요.']],
+   any:[['여기 온 뒤로 처음으로 발 뻗고 잤어요.','잘 왔어요. 우린 한 식구예요.','식구… 고마워요, 정말.','불편한 건 없어요?','괜찮아요. 다목적 방이 있으면 다들 기분이 더 좋아질 거예요.'],
+    ['지상이 다시 깨끗해지는 날이 올까요?','꼭 와요. 제가 약속해요.','대장님이 그렇게 말하니 믿어져요.','방법을 찾고 있어요.','26일부터 지하 2층에 연구소와 정화시설을 지을 수 있대요.'],
+    ['라디오에서 다른 쉘터 소식이 들리던데요.','모두 무사하면 좋겠어요.','그러게요. 다 같이 살아남아야죠.','도울 방법이 있을까요?','교역 창의 외교에서 선물을 보내면 사이가 좋아져요. 사이가 80이 되면 동맹도 맺을 수 있고요.']]},
+  ctx:{low:['요즘 다들 말수가 줄었어요. 기지가 좀 가라앉았네요.','제가 더 잘할게요. 힘내요.','대장님 탓이 아니에요. 그래도 고마워요.','어떻게 하면 좋을까요?','하루 쉬거나 사람들과 이야기를 나누면 분위기가 살아나요.'],
+   raid:['곧 습격이 올 것 같아요. 좀 무섭네요.','제가 꼭 지킬게요.','네. 대장님을 믿어요!','준비를 더 해야겠어요.','문 보강은 부품 8, 포탑은 6이에요. 탄약도 챙기세요.'],
+   food:['식량 창고가 많이 비었어요.','제 몫을 나눠 줄게요.','아니에요, 대장님이 든든히 드셔야죠.','탐험에서 구해 올게요.','지도에 마트가 보이면 그 둘레에 식량 상자가 모여 있어요.'],
+   newc:['받아 주셔서 고마워요. 아직 좀 낯설지만요.','천천히 익숙해져요.','네! 저도 열심히 도울게요.','무슨 일을 맡았어요?','맡은 일은 매일 밤 꼭 해낼게요. 지켜봐 주세요.'],
+   build:['지하 2층 공사 소리가 여기까지 들려요.','다 여러분 덕분이에요.','완공되는 날 다 같이 구경 가요!','공사가 멈추면 안 되는데.','공사하는 동안엔 밤마다 전기가 들어요. 전기가 떨어지면 공사가 멈춰요.'],
+   clean:['공기에서 풀 냄새가 나는 것 같아요. 기분 탓일까요?','진짜예요. 우리가 해냈어요!','믿기지 않아요. 정말 해냈군요.','50일까지 조금만 더요.','마지막 습격만 넘기면 돼요. 문을 단단히 해 둬요.'],
+   ally:['동맹 쉘터에서 안부 무전이 왔어요.','좋은 이웃이 있어 다행이에요.','혼자가 아니라는 게 참 든든하죠.','동맹은 뭘 도와줘요?','사흘마다 물건을 보내 주고, 습격 때는 포탑으로 도와줘요.']}},
+ dip:{tabT:'교역',tabD:'외교',title:'쉘터와 외교',info:'하루에 한 번, 한 쉘터에 선물을 보내거나 도움을 받을 수 있어요.',used:'오늘은 이미 무전을 보냈어요. 내일 다시 할 수 있어요.',sunny:'햇살 쉘터',
+  lv:['서먹한 사이','이웃','친구','동맹'],rel:'사이',wants:(w,g)=>`받고 싶은 것 : ${w} · 도와줄 수 있는 것 : ${g}`,allyOn:'· 사흘마다 물건을 보내 주고 습격 때 도와줘요.',
+  bGift:w=>`선물 보내기 (${w})`,bAsk:'도움 받기',bAskNo:'도움 받기 (사이 40부터)',bAlly:'동맹 맺기',bAllyNo:'동맹 (사이 80부터)',
+  mGift:n=>`${n}에 선물을 보냈어요. 사이 +8.`,mAsk:(n,v)=>`${n}의 도움을 받았어요. ${v}, 사이 -10.`,mAlly:n=>`${n} 동맹 성립! 도감에 휘장이 들어왔어요.`,
+  relL:(n,up)=>up?`${n}의 믿음이 커졌다`:`${n}의 믿음이 줄었다`,relV:d=>`사이 ${d>0?'+':''}${d}`,allyGift:n=>`동맹 ${n}에서 물건을 보내왔다`,raid:n=>`동맹 쉘터 포탑 ${n}대가 함께 싸운다`},
+ col:{title:'수집 도감',info:'칸을 누르면 설명이 나와요. 다섯 개를 모을 때마다 선물이 있어요.',unknown:'아직 못 찾은 물건',found:'수집품 발견!',got:n=>`도감에 추가 : ${n}`,tag:'도감',mile:n=>`수집품 ${n}개를 모아 모두가 기뻐했다`,
+  cat:{ex:'탐험 수집품',rel:'특별한 발견물',st:'이야기 기념품',bd:'우정 선물',al:'동맹 휘장'},
+  hint:{ex:'탐험하다가 파랗게 반짝이는 물건을 찾아요.',ex2:'LEVEL 4부터 탐험에서 나와요. 파랗게 반짝이는 물건을 찾아요.',far:'탐사 차량을 타고 먼 곳을 탐험해요.',rel:'탐험하다가 노랗게 반짝이는 발견물을 찾아요.',st:'25일 뒤 아침 소식에서 얻어요.',bd:'한 사람과 꾸준히 이야기해서 하트 다섯 개를 채워요.',al:'외교에서 사이를 80까지 올려 동맹을 맺어요.'},
+  n:{marble:'유리구슬',comic:'만화책',robot:'태엽 로봇',photo:'낡은 가족사진',coin:'기념 주화',shell:'소라 껍데기',compass:'나침반',musicbox:'오르골',seed:'씨앗 봉투',star:'별자리 지도',gear:'댐 수문 톱니',anchor:'작은 닻',
+   freq:'주파수 쪽지',labnote:'연구 일지',blueprint:'기술 자료 사본',dawn:'새벽 사진',scarf:'엄마의 목도리',watch:'아빠의 손목시계',wrench:'행운의 스패너',sprout:'새싹 화분',bandage:'하트 반창고',whistle:'호루라기'},
+  d:{marble:'빛에 비추면 무지개가 보인다.',comic:'마지막 권만 없다. 결말이 궁금하다.',robot:'태엽을 감으면 세 걸음 걷고 넘어진다.',photo:'누군가의 소풍날. 모두 웃고 있다.',coin:'반짝반짝 닦아 둔 옛날 기념 주화.',shell:'귀에 대면 바닷소리가 난다.',compass:'바늘이 아직도 북쪽을 가리킨다.',musicbox:'뚜껑을 열면 자장가가 흐른다.',seed:'해바라기 씨앗. 지상에 심을 날을 기다린다.',star:'밤하늘이 다시 보이면 펼쳐 볼 지도.',gear:'무너진 댐에서 찾은 커다란 톱니바퀴.',anchor:'버려진 항구의 배에서 떼어 온 닻 장식.',
+   r_diary:'누군가 남긴 일기장. 살아남은 날들이 적혀 있다.',r_herb:'폐허 틈에서 자란 약초. 향이 좋다.',r_radio:'고장 난 라디오. 손보면 소리가 난다.',r_map:'보급품 위치가 표시된 낡은 지도.',r_teddy:'주인을 기다리던 곰 인형.',
+   freq:'25일째 들려온 먼 무전의 주파수를 적은 쪽지.',labnote:'비밀 연구시설에서 가져온 기록.',blueprint:'정화 기술이 담긴 희귀 자료를 베껴 둔 것.',dawn:'50일째 아침, 기지 문 앞에서 찍은 사진.',
+   scarf:'엄마가 밤마다 조금씩 뜬 목도리.',watch:'아빠가 물려준 시계. 탐험 시간을 재기 좋다.',wrench:'기술자가 가장 아끼던 스패너.',sprout:'농부가 선물한 첫 새싹.',bandage:'의사 선생님의 비상 반창고. 붙이면 안 아프다.',whistle:'경비가 쓰던 호루라기. 불면 모두 모인다.'},
+  badge:n=>`${n} 휘장`,dBadge:'동맹의 증표. 어려울 때 서로 돕기로 약속했다.'}});
+T.ev.dipask={h:'이웃 쉘터의 부탁',p:()=>{const k=S.dip.sh[S.dq]?S.dq:shKnown()[0];return `${shName(k)}에서 무전이 왔다. "물자가 떨어져 갑니다. ${T.rn[SHW[k][0]]} 좀 나눠 주실 수 있을까요?" 도와주면 사이가 좋아진다.`},o:['넉넉히 보낸다','조금 보낸다','거절한다'],short:'보낼 물자가 모자라요',
+ r:[n=>`${n}에 물자를 넉넉히 보냈다. 무척 고마워한다`,n=>`${n}에 물자를 조금 보냈다`,n=>`${n}의 부탁을 거절했다`]};
+Object.assign(T.end,{happy:'기지 행복도',allies:'동맹 쉘터',alliesV:n=>`${n}곳`,col:'수집 도감',x:{happy:'기지 사람들은 끝까지 웃음을 잃지 않았다.',ally:'동맹 쉘터들과 힘을 모아 새 마을을 짓기로 했다.',col:'도감을 가득 채운 물건들은 새 마을 박물관의 첫 전시품이 되었다.'}});
 
 title();
 }
