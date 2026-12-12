@@ -220,6 +220,17 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:10px;border:3p
 .msc .mss{font-style:normal;grid-column:2;grid-row:1/3;align-self:center;font-size:13px;border:2px solid #222;border-radius:999px;padding:2px 8px;background:#fff;white-space:nowrap}.msc.act .mss{background:#ffd84d}.msc.rdy .mss{background:#7fe06a}.msc.done{opacity:.85}
 .rep.prof li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}.rep.prof li span{white-space:nowrap;color:#59636c}.rep.prof li b{font-weight:400;text-align:right;min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){.rep.prof li{grid-template-columns:1fr;gap:0}.rep.prof li span{font-size:13px}.rep.prof li b{text-align:left}.plist{grid-template-columns:1fr}.prow{min-height:52px}.por{width:44px;height:70px}.msc .mss{grid-column:1;grid-row:auto;justify-self:start}.pph small{font-size:13px}}
+.endart{width:min(100%,720px);margin:0 auto;border:3px solid #222;border-radius:10px 14px 9px 15px;overflow:hidden;line-height:0;aspect-ratio:12/5;background:#222}.endart svg{width:100%;height:100%;display:block}
+.eno{margin:8px 0 0;font-size:14px;color:#59636c;letter-spacing:1px}.newe{background:#ffd84d;border:2px solid #222;border-radius:999px;padding:0 8px;color:#222;letter-spacing:0;font-weight:700}
+.estory{max-width:38em;margin-left:auto;margin-right:auto;line-height:1.6}
+.after{max-width:48em;margin:10px auto;text-align:left}.after h3{text-align:center;font-size:30px;margin:6px 0}.after h4{margin:14px 0 4px;font-size:17px}
+.afts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.aft{display:flex;gap:10px;align-items:center;border:2.5px solid #222;border-radius:10px;background:#fffdf2;padding:6px 10px}.aft p{margin:0;font-size:15px;line-height:1.5}.aft b{margin-right:4px}
+.wl{margin:0;padding-left:20px;line-height:1.7;text-align:left}
+.epl{max-width:54em;margin:0 auto}.site.epk{grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:10px}.epk .epa{width:150px;aspect-ratio:12/5;border:2px solid #222;border-radius:8px;overflow:hidden;line-height:0}.epk .epa svg{width:100%;height:100%}.epk.lock .epa{filter:grayscale(1) brightness(.8)}.epk.lock{opacity:.85}.epk.best{box-shadow:0 0 0 4px #ffd84d}
+.ept{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}.ept b{font-size:18px}.ereq{list-style:none;margin:4px 0 0;padding:0;font-size:13px;line-height:1.5}.ereq .y{color:#2f8f47}.ereq .n{color:#8a8a8a}
+.site.epk>button,.site.epk>.off{grid-column:3;grid-row:1;white-space:nowrap}
+.ebk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;max-width:62em;margin:10px auto}.ebc{border:2.5px solid #222;border-radius:10px;background:#fffdf2;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px}.ebc .epa{position:relative;aspect-ratio:12/5;border:2px solid #222;border-radius:8px;overflow:hidden;line-height:0}.ebc .epa svg{width:100%;height:100%}.ebc.lock .epa svg{filter:grayscale(1) brightness(.35) blur(2px)}.ebc .q{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:40px;color:#fff;line-height:1}.ebc small{font-size:13px;color:#59636c}.ebc.lose b{color:#a8432f}
+@media(max-width:600px){.site.epk{grid-template-columns:1fr}.epk .epa{width:100%}.site.epk>button,.site.epk>.off{grid-column:1;grid-row:auto}.afts{grid-template-columns:1fr}.ebk{grid-template-columns:1fr 1fr}.after h3{font-size:26px}}
 </style>
 
 <script>
@@ -344,9 +355,9 @@ function title(){
  <div style="width:128px">${HAZ}</div>
  <p class="big hw" style="font-size:clamp(24px,5vw,34px);margin:0">${T.tagline(DAYS)}</p><p class="ver">v${VER} · ${T.verName}</p>${S.v2won&&S.day<=30?`<p class="sub" style="margin:0"><b>${T.v2go}</b></p>`:''}
  <input id="nm" maxlength="10" aria-label="${T.captain}" placeholder="${T.captain}" value="${esc(S.name)}">
- <div class="row" style="justify-content:center;margin-top:0"><button class="red" id="go" style="font-size:22px;min-height:56px;padding:10px 28px">${cont?T.cont(S.day):T.enter}</button>${cont?`<button class="ghost" id="reset">${T.reset}</button>`:''}</div>
- <details class="more" style="max-width:26em;text-align:left"><summary>${T.how}</summary><ul class="info">${T.howL.map(x=>`<li>${x}</li>`).join('')}<li>${T.howEv}</li><li>${T.howLife}</li></ul><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="wi" style="min-height:40px;font-size:15px;padding:6px 12px">${T.watch}</button></div></details></div>`;
- $('#wi').onclick=()=>intro(title);
+ <div class="row" style="justify-content:center;margin-top:0"><button class="red" id="go" style="font-size:22px;min-height:56px;padding:10px 28px">${cont?T.cont(S.day):T.enter}</button>${cont?`<button class="ghost" id="reset">${T.reset}</button>`:''}<button class="ghost" id="ebk">${T.ed.bookB(ENDS.filter(e=>endSeen()[e.k]).length,ENDS.length)}</button></div>
+ <details class="more" style="max-width:26em;text-align:left"><summary>${T.how}</summary><ul class="info">${T.howL.map(x=>`<li>${x}</li>`).join('')}<li>${T.howEv}</li><li>${T.howLife}</li><li>${T.howEnd}</li></ul><div class="row" style="justify-content:flex-start;margin-top:6px"><button class="ghost" id="wi" style="min-height:40px;font-size:15px;padding:6px 12px">${T.watch}</button></div></details></div>`;
+ $('#wi').onclick=()=>intro(title);$('#ebk').onclick=()=>endBook(title);
  $('#go').onclick=()=>{const n=$('#nm').value.trim()||T.defName;if(!cont){S=fresh(n);snap()}S.name=n;S.people[0].n=n;save();tune([330,440,660]);S.over||S.won?end(S.won):cont?base():intro(()=>levelUp(1))};
  if($('#reset'))$('#reset').onclick=()=>{S=fresh($('#nm').value.trim());save();title()};
 }
@@ -730,7 +741,7 @@ function extras(pos,nt){const b=pos.bed,fy=b.y+96;let s='';
  return s}
 let FLOOR=1;
 /* ---------- v3.0 The New Era: 세 단계, 고급 시설, 며칠 걸리는 건설과 연구, 후반부 이야기 ---------- */
-const VER='3.2';
+const VER='3.3';
 const phase=()=>S.day<=15?1:S.day<=25?2:3;
 const DRM=()=>phase()>=2?6:4,TURM=()=>phase()>=2?4:3;
 /* c 부품, days 공사 일수, pw 공사 중 매일 전기, job 맡는 직업(JOBS 순서), w 방 너비, req 선행 조건 */
@@ -853,7 +864,7 @@ function lay2(C){const RW=138,RH=100,GP=6,X0=132,Y0=98,pos={};let col=0,row=0;
  ADV.forEach(a=>{const n=a.k==='purifier'&&C===3?3:(a.w||1);if(col+n>C){col=0;row++}pos[a.k]={x:X0+col*(RW+GP),y:Y0+row*(RH+GP),w:n*RW+(n-1)*GP,h:RH};col+=n});
  return {pos,by:Y0+(row+1)*(RH+GP),bw:C*RW+(C-1)*GP}}
 function scene2(C,nt,sel){const {pos,by,bw}=lay2(C),t=T.adv;let s='';
- const who=(ji,fb)=>{const i=S.people.findIndex((p,i)=>i>=3&&p.j===JOBS[ji][0]);return i<0?fb:lookOf(S.people[i],i)};
+ let WI=0;const who=(ji,fb)=>{const i=S.people.findIndex((p,i)=>i>=3&&p.j===JOBS[ji][0]);WI=i<0?(fb==='mom'?1:fb==='dad'?2:0):i;return i<0?fb:lookOf(S.people[i],i)},pw=(h,x,y,sc)=>pcw(WI,h,x,y,sc);
  ADV.forEach(a=>{const k=a.k,p=pos[k],o=S.adv[k],nm=t.n[k],lock=!o&&a.req==='res'&&!S.res.done,can=canStart(a),isRec=can&&ADVREC.map(AD).find(canStart)===a;
   s+=`<g class="rm ${o&&o.st==='done'?'':'no'} ${can?'can':''} ${isRec?'rec':''} ${sel('a:'+k)}" data-a="${k}" tabindex="0" role="button" aria-label="${esc(nm+', '+(o?o.st==='done'?T.built:t.building:lock?t.lock:t.costL(advCost(a),a.days)))}" transform="translate(${p.x} ${p.y})">`;
   if(o){const done=o.st==='done',pc=Math.floor(o.p/a.days*100);
@@ -871,12 +882,12 @@ function scene2(C,nt,sel){const {pos,by,bw}=lay2(C),t=T.adv;let s='';
  bars.forEach(([lab,v,txt],i)=>{const x=140+i*cw,y=by+30+12*K;s+=`${lbl(x+4,y,lab,11,'#f3e9d2',cw*.55)}${lbl(x+cw-10,y,txt,11,'#fff',cw*.4,'end')}<rect x="${x+4}" y="${y+7}" width="${cw-14}" height="10" rx="5" fill="#ffffff22"/><rect x="${x+4}" y="${y+7}" width="${((cw-14)*v/100).toFixed(1)}" height="10" rx="5" fill="${i===2?'#7fe06a':i===1?'#6fc3ff':'#ffd84d'}"/>`});
  /* 일하는 사람들 */
  if(!nt){let first=true;ADV.forEach(a=>{const o=S.adv[a.k],q=pos[a.k];if(!o)return;const X=q.x+q.w-31;
-  if(o.st==='build'){if(!o.pause){s+=workAt('gen',q,first?who(0,'dad'):who(a.job,'mom'),X,.8);first=false}return}
-  if(a.k==='megafarm')s+=workAt('farm',q,who(1,'mom'),X-30,.76);
-  if(a.k==='radlab')s+=person(who(2,'mom'),q.x+q.w-46,q.y+96,.76,'bob');
-  if(a.k==='comms')s+=person(who(0,'kid'),q.x+64,q.y+96,.76,'bob');
-  if(a.k==='garage')s+=workAt('gen',q,who(0,'dad'),q.x+q.w/2+92,.78);
-  if(a.k==='purifier')s+=person(who(0,'dad'),q.x+q.w-98,q.y+96,.76,'bob')})}
+  if(o.st==='build'){if(!o.pause){s+=pw(workAt('gen',q,first?who(0,'dad'):who(a.job,'mom'),X,.8),X,q.y+96,.8);first=false}return}
+  if(a.k==='megafarm')s+=pw(workAt('farm',q,who(1,'mom'),X-30,.76),X-30,q.y+96,.76);
+  if(a.k==='radlab')s+=pw(person(who(2,'mom'),q.x+q.w-46,q.y+96,.76,'bob'),q.x+q.w-46,q.y+96,.76);
+  if(a.k==='comms')s+=pw(person(who(0,'kid'),q.x+64,q.y+96,.76,'bob'),q.x+64,q.y+96,.76);
+  if(a.k==='garage')s+=pw(workAt('gen',q,who(0,'dad'),q.x+q.w/2+92,.78),q.x+q.w/2+92,q.y+96,.78);
+  if(a.k==='purifier')s+=pw(person(who(0,'dad'),q.x+q.w-98,q.y+96,.76,'bob'),q.x+q.w-98,q.y+96,.76)})}
  return s}
 /* 후반부 이야기: 정해진 날 아침에 일어난다. 앞선 선택에 따라 내용이 달라진다 */
 const STORY={25:'s25',28:'s28',30:'s30',33:'s33',35:'s35',38:'s38',40:'s40',43:'s43',45:'s45',48:'s48',50:'s50'};
@@ -941,26 +952,6 @@ s48:{ic:'alarm',story:1,opts:t=>[
  {fn:()=>[[t.r[2],T.calm,1]].concat(allies())}]},
 s50:{ic:'sun',story:1,opts:t=>[{fn:()=>{S.hp+=10;return [[t.r[0],T.val('hp',10),1]]}}]}});
 /* ---------- 끝: 결과 화면 ---------- */
-function end(win){const E=T.end;
- M.mode='calm';paper(true);hud(win?E.hudWin(DAYS):E.hudOver);
- const built=Object.keys(S.rooms).length,saved=S.stat.saved,an=advN(),score=built*100+saved*200+S.stat.won*150+S.hp*5+S.day*30+an*300+S.res.p*3+S.proj.p*5+S.happy*3+allyN()*150+colN()*20+msN()*100;
- const stars=!win?0:S.proj.done?3:(S.res.done||an>=3||(built>=11&&saved>=3))?2:1,ep=S.proj.done?0:S.res.done?1:2;
- if(win)tune([523,659,784,1047,1319,1568]);
- const row=(a,b,g)=>`<li><span>${a}</span><b class="${g?'g':''}">${b}</b></li>`;
- const picks=S.log.filter(l=>T.ev[l.k]).map(l=>`<li><span>DAY ${l.d} · ${T.ev[l.k].h}</span><b>${(T.ev[l.k].o||[])[l.c]||l.c+1}</b></li>`).join('');
- scr.innerHTML=`<div class="center" style="padding-top:10px">
- <h2 class="ttl" style="font-size:clamp(38px,8vw,60px)">${win?E.h2Win(DAYS):E.h2Lose(S.day)}</h2>
- ${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div><p class="evk ${ep?'rel':'done'}" style="font-size:16px;padding:2px 14px">${E.epN[ep]}</p>`:''}
- <p class="sub">${win?E.ep[ep]+[S.happy>=80&&E.x.happy,allyN()>=2&&E.x.ally,colN()>=COL.length&&E.x.col,msN()>=4&&E.x.ms].filter(Boolean).map(x=>' '+x).join(''):E.lose}</p>
- <div class="cert"><h3 class="hw" style="font-size:30px;font-weight:700">${win?E.cert:E.certLose}</h3>
- <ul class="rep">${row(E.captain(esc(S.name)),E.date(new Date()))}${row(E.phase,T.ph.n[phase()],1)}${row(E.rooms,`${built} / 13`,1)}${row(E.adv,`${an} / 5`,1)}${row(E.res,`${S.res.p}%`,1)}${row(E.pur,`${S.proj.p}%`,1)}${row(E.saved,E.people(saved),1)}${row(E.happy,`${S.happy} · ${T.hap.lv[hapLv()]}`,1)}${row(E.allies,E.alliesV(allyN()),1)}${row(E.col,`${colN()} / ${COL.length}`,1)}${row(E.ms,`${msN()} / ${MS.length}`,1)}${row(E.raids,`${S.stat.won} / ${RAIDS.length}`,1)}${row(E.runs,E.runsV(S.stat.runs,S.stat.crates))}${row(E.score,E.pts(score))}</ul>
- ${S.rescued.length?`<p class="fine" style="margin:6px 0 0">${E.names} : ${S.rescued.map(r=>esc(r.n)).join(', ')}</p>`:''}
- ${picks?`<details class="more" style="text-align:left"><summary>${E.picks(S.log.length)}</summary><ul class="rep">${picks}</ul></details>`:''}</div>
- <div class="row" style="justify-content:center">${win?`<button class="yel" id="again">${E.again}</button>`:`<button class="red" id="retry">${E.retry}</button>`}<button class="ghost" id="reset">${E.reset}</button></div></div>`;
- if($('#retry'))$('#retry').onclick=()=>{try{const v=JSON.parse(S.snap);S=migrate(Object.assign(fresh(v.name),v));snap()}catch(e){S=fresh(S.name);snap()}base()};
- if($('#again'))$('#again').onclick=broadcast;
- $('#reset').onclick=()=>{S=fresh(S.name);snap();levelUp(1)};
-}
 /* ---------- v3.1 살아 있는 기지: 행복도, 대화, 외교, 수집 도감 ---------- */
 let CXV=null,DTAB=0,DMSG='';
 /* 저장 기록에 새 칸을 채운다. 맨 처음(상수들이 준비되기 전)에도 불리므로 다른 상수를 쓰지 않는다 */
@@ -1251,12 +1242,13 @@ DLP('pc_r5','p:grumpy','day',0,ST);DLP('pc_r6','p:grumpy','oth',(p,c)=>Q.o(c,p),
 DLP('an_early','any','day',()=>S.day<=12,ST);DLP('an_mid','any','life',()=>S.day>=20&&S.day<=36,ST);DLP('an_rain','any','fut',0,[[5,3],[4,3]]);DLP('an_kid','any','mem',0,[[5,3],[5,3]]);
 DLP('an_night','any','life',()=>Q.has('gen'),ST);DLP('an_thanks','any','fut',p=>(p.af||0)>=60,[[6,4],[7,5]]);
 DL.forEach(e=>{if(e.id==='da_brk')e.c=(p,c)=>Q.brk(c);if(e.id==='en_brk')e.c=(p,c)=>Q.brk(c)});
+const DLG={"raid": ["mo_raid", "da_raid", "gd_raid", "an_raid", "pc_b2"], "win": ["mo_win", "da_win", "gd_win", "an_win"], "lose": ["mo_lose", "dc_lose", "pc_b3", "an_lose"], "food": ["mo_food", "fa_low", "an_food", "pc_c3"], "pow": ["da_pow", "en_pow", "an_pow"], "sad": ["mo_sad", "an_sad"]};Object.keys(DLG).forEach(g=>DLG[g].forEach(id=>{const e=DL.find(x=>x.id===id);if(e)e.g=g}));
 const DLI={};DL.forEach(e=>DLI[e.id]=e);
 function whoOk(e,p,i){const w=e.w;if(w==='all')return i>0;if(w==='mom')return i===1;if(w==='dad')return i===2;if(i<3)return false;if(w==='any')return true;
  if(w.startsWith('p:'))return p.per===w.slice(2);if(w.startsWith('s:'))return p.st===w.slice(2);if(w.startsWith('pre:'))return p.pre===w.slice(4);return jobKey(p)===w}
 /* 오늘 이 사람이 할 이야기를 고른다: 이어지는 이야기 → 지금 상황 → 아직 안 한 이야기, 같은 종류가 몰리지 않게 */
 function pickLine(p,i){const cs=[];
- DL.forEach(e=>{if(!whoOk(e,p,i))return;const sd=p.seen[e.id];if(sd!=null&&!(e.r&&S.day-sd>=e.r))return;const c={};if(e.c&&!e.c(p,c,i))return;cs.push([e,c])});
+ DL.forEach(e=>{if(!whoOk(e,p,i))return;const sd=p.seen[e.id];if(sd!=null&&!(e.r&&S.day-sd>=e.r))return;if(e.g&&p.gs&&p.gs[e.g]!=null&&S.day-p.gs[e.g]<(e.r||8))return;const c={};if(e.c&&!e.c(p,c,i))return;cs.push([e,c])});
  if(!cs.length)return null;
  const pri=([e])=>(e.f?4:0)+(e.u?2:0)+(p.seen[e.id]==null?1:0),top=Math.max(...cs.map(pri)),best=cs.filter(x=>pri(x)===top);
  const rec=p.ty.slice(-5),sc=([e])=>rec.filter(t=>t===e.ty).length,mn=Math.min(...best.map(sc)),pool=best.filter(x=>sc(x)===mn),x=pick(pool);return {e:x[0],c:x[1]}}
@@ -1302,7 +1294,7 @@ function talkAnswer(ci){const p=pById(PV),i=pIdx(p),P=PCUR;if(!p||!P||P.pid!==p.
   reply=Array.isArray(tx[1])?fmtT(tx[1+ci][1],p,P.c):'';
   afx(firstLine&&!P.again?eff[0]:0);mox(eff[1]);if(!firstLine||P.again)out.push([t.again,t.againV,0]);
   if(e.fx&&e.fx[ci]){const r=e.fx[ci]();if(r)out.push(...r)}
-  p.seen[e.id]=S.day;if(e.e&&e.e.length>1)p.ch[e.id]=[ci,S.day];p.ty.push(e.ty);if(p.ty.length>8)p.ty.shift();
+  p.seen[e.id]=S.day;if(e.g)(p.gs=p.gs||{})[e.g]=S.day;if(e.e&&e.e.length>1)p.ch[e.id]=[ci,S.day];p.ty.push(e.ty);if(p.ty.length>8)p.ty.shift();
   S.tlog.push({d:S.day,p:p.id,id:e.id,c:e.e&&e.e.length>1?ci:-1});if(S.tlog.length>120)S.tlog.shift();happyTalk();p.lt=S.day}
  else if(P.kind==='msoffer'){const m=MS.find(x=>x.k===P.k),tm=T.ms.n[P.k],prev=S.ms[P.k];
   if(ci===0){S.ms[P.k]={st:'act',o:p.id,d:S.day,n:prev?prev.n||1:0};reply=fmtT(tm.yes,p);afx(5);mox(6);out.push([T.ms.accepted,tm.item,1],[T.ms.where,SITES.find(x=>x.k===m.site).n,1])}
@@ -1365,6 +1357,116 @@ function pplNight(add){pplFix();const t=T.ms;S.people.forEach(p=>{p.mo=Math.roun
  if(msDone('seed')&&S.rooms.farm&&!S.dmg.farm){S.food+=3;add(t.nSeed,T.val('food',3),1)}
  if(msDone('part')){const k=Object.keys(S.dmg)[0];if(k){delete S.dmg[k];add(t.nBot(RM_(k).n),t.nBotV,1)}}
  if(msDone('record')){S.hp=Math.min(100,S.hp+4);let v=T.val('hp',4);if(advDone('radlab')&&!S.res.done){addRes(5);v+=' · '+t.resV(5)}add(t.nRec,v,1)}}
+/* ---------- v3.3 갈림길의 새벽: 멀티 엔딩 ---------- */
+/* 엔딩 목록: 앞에 있을수록 귀한 엔딩. w 승리 엔딩, st 별 개수, req 조건 */
+const ENDS=[{k:'dawn',w:1,st:3,req:['pur','ms5','ally2','hap70']},{k:'green',w:1,st:3,req:['pur']},{k:'union',w:1,st:2,req:['ally2']},{k:'east',w:1,st:2,req:['s25','comms']},
+ {k:'cure',w:1,st:2,req:['res']},{k:'under',w:1,st:2,req:['mega','hap60']},{k:'family',w:1,st:2,req:['fam']},{k:'classic',w:1,st:1,req:[]},{k:'fall1',w:0},{k:'fall2',w:0},{k:'fall3',w:0}];
+const EREQ={pur:()=>!!S.proj.done,ms5:()=>msN()>=5,ally2:()=>allyN()>=2,hap70:()=>S.happy>=70,s25:()=>(S.ch||{}).s25===0,comms:()=>advDone('comms'),res:()=>!!S.res.done,mega:()=>advDone('megafarm'),hap60:()=>S.happy>=60,fam:()=>S.people.length<=3};
+const EREQV={pur:()=>S.proj.p,ms5:()=>msN(),ally2:()=>allyN(),hap70:()=>S.happy,hap60:()=>S.happy,res:()=>S.res.p};
+const endOk=e=>!!e.w&&e.req.every(r=>EREQ[r]()),endBest=()=>ENDS.find(endOk).k,endLose=()=>S.day<15?'fall1':S.day<35?'fall2':'fall3',endIn=k=>k==='under'||k==='family';
+function endSeen(){try{return JSON.parse(localStorage.getItem(ENDKEY)||'{}')||{}}catch(e){return {}}}
+function endMark(k){const s=endSeen();if(s[k])return false;s[k]={d:new Date().toISOString().slice(0,10),n:S.name};try{localStorage.setItem(ENDKEY,JSON.stringify(s))}catch(e){}return true}
+/* ---------- 엔딩 그림: 실제 주민들이 등장한다 ---------- */
+let EAN=0;
+function endArt(k,mini){const W=720,H=300,id='ea'+(EAN++),P=S.people.slice(0,11),nt=mini?'':'bob';let s='';
+ const grad=(a,b,c)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".62" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+ const row=(x0,x1,y,sc,f)=>{const n=P.length;return P.map((p,i)=>{const x=n<2?(x0+x1)/2:x0+(x1-x0)*i/(n-1),yy=y+(i%2)*5,key=i===0?'kid':lookOf(p,i),u=sc*FAM[key].h;return person(key,x,yy,sc,nt)+(f?f(x,yy,u):'')}).join('')};
+ const dog=(x,y)=>S.dog?`<g transform="translate(${x} ${y})"><ellipse rx="12" ry="3" fill="#0003"/><ellipse cy="-9" rx="12" ry="8" fill="#e9c38a" stroke="#222" stroke-width="2"/><circle cx="11" cy="-16" r="7" fill="#e9c38a" stroke="#222" stroke-width="2"/><path d="M8 -22l-3 -6 6 3z" fill="#8a5a33" stroke="#222" stroke-width="1.5"/><circle cx="13" cy="-17" r="1.3" fill="#222"/><path d="M-12 -10q-7-4-5-10" stroke="#e9c38a" stroke-width="3" fill="none" stroke-linecap="round"/></g>`:'';
+ const hills=(c1,c2)=>`<path d="M0 205Q120 160 250 195T520 180T720 190V300H0z" fill="${c1}"/><path d="M0 240Q180 215 360 238T720 232V300H0z" fill="${c2}"/>`;
+ const sun=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r+18}" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const cloud=(x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})" fill="#fff" opacity=".9"><circle r="16"/><circle cx="18" cy="-6" r="20"/><circle cx="40" r="15"/><rect x="0" y="0" width="40" height="15"/></g>`;
+ const house=(x,y,c)=>`<g transform="translate(${x} ${y})"><rect x="-22" y="-30" width="44" height="30" fill="${c}" stroke="#222" stroke-width="2.5"/><path d="M-28 -30L0 -52 28 -30z" fill="#a8432f" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/><rect x="-6" y="-16" width="12" height="16" fill="#8a5a33" stroke="#222" stroke-width="2"/><rect x="10" y="-24" width="8" height="8" fill="#ffe9a8" stroke="#222" stroke-width="1.5"/></g>`;
+ const flag=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-46" stroke="#3a3f46" stroke-width="3"/><path d="M0 -46l26 7-26 8z" fill="${c}" stroke="#222" stroke-width="2"/></g>`;
+ const sunflower=(x,y,h)=>`<g transform="translate(${x} ${y})"><path d="M0 0V-${h}" stroke="#2f6b2a" stroke-width="3"/><circle cy="-${h}" r="9" fill="#ffd84d" stroke="#c98a1e" stroke-width="3" stroke-dasharray="3 2"/><circle cy="-${h}" r="4.5" fill="#7a5230"/></g>`;
+ const door=(x,y,open)=>`<g transform="translate(${x} ${y})"><rect x="-46" y="-110" width="92" height="110" rx="6" fill="#2b3329" stroke="#222" stroke-width="3"/><rect x="-38" y="-102" width="76" height="102" fill="${open?'#fff3c9':'#3d4b3a'}"/>${open?`<path d="M-38 -102l-22 10v92l22 0z" fill="#59636c" stroke="#222" stroke-width="2"/>`:''}<path d="M-46 -110h92" stroke="#ffd84d" stroke-width="5" stroke-dasharray="10 8"/></g>`;
+ const label=(x,y,txt,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="22" fill="${c||'#fff'}" stroke="#222" stroke-width="4" paint-order="stroke" font-family="Jua,sans-serif">${esc(txt)}</text>`;
+ const alC=shKnown().filter(x=>S.dip.sh[x].ally).map(x=>BADGE[x][0]),flags=(alC.length?alC:['#ffd84d','#6fc3ff','#8fbf6a']);
+ if(k==='dawn'){s+=grad('#ff8fa3','#ffc98a','#fff3c9')+sun(560,200,46,'#fff6c9')+cloud(80,60,1)+cloud(330,40,.8)+hills('#8fd17a','#6dbb5c');
+  s+=house(150,196,'#fdf6e3')+house(250,186,'#e9f6ff')+house(430,190,'#ffe0d6')+flags.map((c,i)=>flag(330+i*34,188,c)).join('');for(let i=0;i<22;i++)s+=sunflower(14+i*33,300,26+(i%3)*8);s+=row(90,610,272,1.15)+dog(660,276)}
+ else if(k==='green'){s+=grad('#6fc3ff','#bfe8ff','#f1fbff')+sun(600,70,34,'#fff6a8')+cloud(120,70,1.1)+cloud(380,50,.9)+hills('#8fd17a','#6dbb5c')+door(70,262,1);
+  for(let i=0;i<40;i++)s+=`<circle cx="${(i*53)%720}" cy="${246+(i*29)%48}" r="3.5" fill="${['#fff','#ffd84d','#ff9fbf'][i%3]}"/>`;s+=row(170,650,274,1.12)+dog(120,276)}
+ else if(k==='union'){s+=grad('#7fb8e6','#cfe8f7','#fff3c9')+cloud(520,60,1)+hills('#a8c98a','#8fb070');
+  [[110,182],[300,172],[500,178],[640,186]].forEach(([x,y],i)=>{s+=`<path d="M${x-46} ${y}a46 40 0 0 1 92 0z" fill="#cfd8de" stroke="#222" stroke-width="2.5"/><rect x="${x-10}" y="${y-22}" width="20" height="22" fill="#3d4b3a" stroke="#222" stroke-width="2"/>`+flag(x+30,y-28,flags[i%flags.length])});
+  s+=`<path d="M0 262Q360 236 720 262V300H0z" fill="#d9c79f"/>`+row(60,560,282,1.05)+`<g transform="translate(640 270)"><rect x="-44" y="-38" width="70" height="30" rx="4" fill="#e8833a" stroke="#222" stroke-width="2.5"/><rect x="26" y="-30" width="26" height="22" rx="3" fill="#ffd84d" stroke="#222" stroke-width="2.5"/><circle cx="-26" cy="-6" r="8" fill="#333"/><circle cx="34" cy="-6" r="8" fill="#333"/></g>`}
+ else if(k==='east'){s+=grad('#2b3a67','#c9704f','#ffd98a');for(let i=0;i<24;i++)s+=`<circle cx="${(i*97)%720}" cy="${(i*41)%110+12}" r="1.6" fill="#fff"/>`;
+  for(let i=0;i<30;i++)s+=`<rect x="${470+(i*13)%240}" y="${170+(i*7)%22}" width="4" height="4" fill="#ffe9a8"/>`;s+=`<path d="M0 200L720 192V300H0z" fill="#4f5a46"/><path d="M0 300L300 205 330 205 160 300z" fill="#8a8f8c"/>`;
+  s+=`<g transform="translate(230 238)"><path d="M40 -6L240 -40 240 30z" fill="#fff6a8" opacity=".45"/><rect x="-46" y="-34" width="74" height="34" rx="4" fill="#3b6fb5" stroke="#222" stroke-width="2.5"/><rect x="28" y="-26" width="22" height="26" rx="3" fill="#cfd8de" stroke="#222" stroke-width="2.5"/><circle cx="-28" cy="2" r="8" fill="#222"/><circle cx="34" cy="2" r="8" fill="#222"/></g>`+row(330,690,282,1.05)}
+ else if(k==='cure'){s+=grad('#a89a86','#cfc3a8','#e6dcc4')+sun(560,80,30,'#f4ead2')+`<path d="M0 210Q200 190 400 214T720 206V300H0z" fill="#8f8a7a"/><path d="M0 248Q360 232 720 250V300H0z" fill="#77725f"/>`;
+  [[90,214],[600,210]].forEach(([x,y])=>s+=`<path d="M${x} ${y}v-60M${x} ${y-40}l-18 -14M${x} ${y-30}l16 -16" stroke="#4a4038" stroke-width="5" stroke-linecap="round"/>`);
+  s+=`<g transform="translate(360 262)"><path d="M0 0v-16" stroke="#2f6b2a" stroke-width="3"/><path d="M0 -10q-10-2-11-11 10-1 11 11zM0 -14q9 0 11-10-10 0-11 10z" fill="#7fe06a" stroke="#222" stroke-width="1.5"/></g>`;
+  s+=row(120,640,282,1.1,(x,y,u)=>`<circle cx="${x}" cy="${(y-38*u).toFixed(1)}" r="${(12*u).toFixed(1)}" fill="#bfe8ff" fill-opacity=".55" stroke="#222" stroke-width="2"/><rect x="${(x-9*u).toFixed(1)}" y="${(y-31*u).toFixed(1)}" width="${(18*u).toFixed(1)}" height="${(20*u).toFixed(1)}" rx="${(6*u).toFixed(1)}" fill="#ffd84d" fill-opacity=".55"/>`)}
+ else if(k==='under'){s+=grad('#2a1f17','#3f2e22','#55402e')+`<path d="M0 0H720V40Q360 120 0 40z" fill="#1c140e"/>`;for(let i=0;i<19;i++){const x=20+i*38,y=48+Math.sin(i/18*Math.PI)*42;s+=`<circle cx="${x}" cy="${y}" r="5" fill="#ffd84d"/><circle cx="${x}" cy="${y}" r="11" fill="#ffd84d" opacity=".2"/>`}
+  [[60,120],[250,110],[450,110],[620,120]].forEach(([x,y])=>s+=`<rect x="${x}" y="${y}" width="120" height="70" rx="6" fill="#2f3b2a" stroke="#222" stroke-width="3"/><rect x="${x+6}" y="${y+6}" width="108" height="10" fill="#d9a8ff" opacity=".7"/>${[0,1,2,3,4].map(j=>`<circle cx="${x+16+j*22}" cy="${y+48}" r="9" fill="#7fe06a" stroke="#222" stroke-width="1.5"/>`).join('')}`);
+  s+=`<rect x="0" y="236" width="720" height="64" fill="#6b4e36"/><rect x="230" y="238" width="260" height="14" rx="4" fill="#c98a4a" stroke="#222" stroke-width="2.5"/>`+label(360,104,T.ed.sign,'#ffd84d')+row(80,640,288,1.05)+dog(40,290)}
+ else if(k==='family'){s+=grad('#1d2b4f','#2b3a67','#3b4a7a');for(let i=0;i<26;i++)s+=`<path transform="translate(${30+(i*67)%680} ${18+(i*37)%120}) scale(${.6+(i%3)*.25})" d="M0 -8l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6-4.2-3.8 5.6-.6z" fill="#ffd84d"/>`;
+  s+=`<rect x="0" y="230" width="720" height="70" fill="#5a4636"/><rect x="250" y="206" width="220" height="16" rx="5" fill="#c98a4a" stroke="#222" stroke-width="2.5"/><path d="M270 222v40M450 222v40" stroke="#8a5a33" stroke-width="6"/><rect x="352" y="182" width="16" height="24" rx="3" fill="#fdf6e3" stroke="#222" stroke-width="2"/><path d="M360 182q-6-10 0-18 6 8 0 18z" fill="#ffb020"/><circle cx="360" cy="170" r="30" fill="#ffd84d" opacity=".16"/>`+row(240,480,282,1.2)+dog(540,286)}
+ else if(k==='classic'){s+=grad('#ff9f6b','#ffd98a','#fff3c9')+sun(520,150,52,'#fff6c9')+hills('#7fae6a','#5f8f4e');for(let i=0;i<14;i++)s+=`<path d="M${30+i*50} ${262+(i%3)*8}v-14" stroke="#2f6b2a" stroke-width="3"/>`;s+=row(110,620,280,1.1)}
+ else{const lt=k==='fall3';s+=grad(lt?'#1b1d2b':'#120f14',lt?'#3a2b3f':'#2a1416',lt?'#e08a5f':'#5a1a12');for(let i=0;i<5;i++)s+=`<circle cx="${180+i*90}" cy="${150-(i%2)*30}" r="${40+(i%3)*12}" fill="#3b3530" opacity=".55"/>`;
+  s+=`<rect x="0" y="236" width="720" height="64" fill="#2c2622"/>`+`<g transform="translate(360 240)"><rect x="-60" y="-140" width="120" height="140" fill="#2b3329" stroke="#222" stroke-width="4"/><path d="M-60 -140L-10 -60 -40 0M60 -140L20 -70 50 0" stroke="#d23b3b" stroke-width="5" fill="none"/><path d="M-60 -70h120" stroke="#ffd84d" stroke-width="5" stroke-dasharray="10 8"/></g>`;
+  s+=`<g transform="translate(520 256)"><circle r="12" fill="#c98a4a" stroke="#222" stroke-width="2"/><circle cx="-9" cy="-11" r="5" fill="#c98a4a" stroke="#222" stroke-width="2"/><circle cx="9" cy="-11" r="5" fill="#c98a4a" stroke="#222" stroke-width="2"/><circle cy="-4" r="9" fill="#c98a4a" stroke="#222" stroke-width="2"/></g>`;
+  if(lt)s+=`<rect x="0" y="0" width="720" height="300" fill="url(#${id})" opacity=".15"/>`}
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(T.ed.n[k])}" preserveAspectRatio="xMidYMid slice">${s}</svg>`}
+/* ---------- 50일째 아침: 기록에 따라 열리는 길을 고른다 ---------- */
+function finalPick(){pplFix();M.mode='calm';paper(true);hud(T.ed.pickHud);const t=T.ed,best=ENDS.find(endOk);
+ const card=e=>{const ok=endOk(e),rq=e.req.map(r=>{const y=EREQ[r]();return `<li class="${y?'y':'n'}">${y?'✓':'✗'} ${t.req[r](EREQV[r]?EREQV[r]():'')}</li>`}).join('');
+  return `<div class="site epk ${ok?'':'lock'} ${e===best?'best':''}"><div class="epa">${endArt(e.k,1)}</div><div class="ept"><b>${t.n[e.k]}${e===best?` <em class="mk new">${t.rec}</em>`:''}</b><small>${t.pick[e.k]}</small>${rq?`<ul class="ereq">${rq}</ul>`:''}</div>${ok?`<button class="${e===best?'red':'yel'}" data-end="${e.k}">${t.go}</button>`:`<small class="off">${t.locked}</small>`}</div>`};
+ scr.innerHTML=`<div class="center" style="padding-top:8px"><h2 class="ttl" style="font-size:clamp(30px,6vw,46px)">${t.pickH}</h2><p class="sub">${fmtT(t.pickP,S.people[0])}</p><div class="sites epl">${ENDS.filter(e=>e.w).map(card).join('')}</div></div>`;
+ scr.querySelectorAll('[data-end]').forEach(b=>b.onclick=()=>{S.endk=b.dataset.end;S.won=true;save();tune([392,523,659,784]);broadcast()});
+ try{scr.scrollTop=0;window.scrollTo(0,0)}catch(e){}}
+const ESKY={green:['#6fc3ff','#bfe8ff','#f1fbff'],dawn:['#ff8fa3','#ffc98a','#fff3c9'],union:['#7fb8e6','#cfe8f7','#fff3c9'],east:['#4b5d8a','#f0a46b','#ffd98a'],cure:['#a89a86','#cfc3a8','#e6dcc4']};
+const endBC=()=>T.ed.bc[S.endk||endBest()]||T.ed.bc.classic;
+const endGo=()=>endIn(S.endk)?end(true):exitScene();
+function exitExtra(c,t){const k=S.endk;
+ if(k==='union'||k==='dawn'){const cs=shKnown().filter(x=>S.dip.sh[x].ally).map(x=>BADGE[x][0]);(cs.length?cs:['#ffd84d','#6fc3ff']).forEach((col,i)=>{const x=140+i*170,y=300-(i%2)*30;c.strokeStyle='#3a3f46';c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-70);c.stroke();const w=Math.sin(t*4+i)*4;c.fillStyle=col;c.beginPath();c.moveTo(x,y-70);c.lineTo(x+38,y-60+w);c.lineTo(x,y-48);c.fill()})}
+ if(k==='east'){const x=W+60-clamp((t-1.5)*90,0,260);c.fillStyle='rgba(255,246,168,.35)';c.beginPath();c.moveTo(x-30,410);c.lineTo(x-260,380);c.lineTo(x-260,450);c.fill();c.fillStyle='#3b6fb5';rrect(c,x-30,370,90,42,6);c.fill();c.fillStyle='#cfd8de';rrect(c,x-56,380,30,32,4);c.fill();c.fillStyle='#222';c.beginPath();c.arc(x-36,414,10,0,7);c.arc(x+40,414,10,0,7);c.fill()}}
+/* ---------- 그 후의 이야기 ---------- */
+function epiOf(p,i,k){const t=T.ed.ep,o=endIn(k)?1:0,h=hearts(p),x=msFor(p),md=!!x&&x.o.st==='done';
+ if(i===1)return fmtT(t.mom(o,md,h,k),p);if(i===2)return fmtT(t.dad(o,md,h,k,!!p.seen.da_fish2),p);
+ if(md)return fmtT(t.ms[x.m.k][o],p);const jk=jobKey(p);
+ if(jk==='farm'&&p.ch.fa_tomato&&p.ch.fa_tomato[0]===0&&!o)return fmtT(t.tomato,p);
+ const v=t.st[p.st];if(v){const good=h>=3&&(p.st!=='sister'||advDone('comms')||allyN()>0||k==='east')&&(p.st!=='cat'||!o);return fmtT(good?v[o]:v[2],p)}
+ return fmtT((t.job[jk]||t.job.any)[o],p)}
+function worldLines(k){const t=T.ed.w,L=[],ch=S.ch||{};
+ if(ch.s33===0)L.push(t.ref0);else if(ch.s33===1)L.push(t.ref1);else if(ch.s33===2)L.push(t.ref2);
+ const al=shKnown().filter(x=>S.dip.sh[x].ally).map(x=>shName(x));if(al.length&&k!=='union')L.push(t.ally(al.join(', ')));else if(ch.help===2&&!al.length)L.push(t.noHelp);
+ if(S.dog)L.push(fmtT(t.dog,S.people[0]));if(ch.s25===0&&k!=='east')L.push(t.east);if(S.res.done&&!S.proj.done&&k!=='cure')L.push(t.cure);
+ if(advDone('megafarm')&&k!=='under')L.push(t.farm);if(S.happy>=80)L.push(T.end.x.happy);if(colN()>=COL.length)L.push(T.end.x.col);if(msN()>=4)L.push(T.end.x.ms);
+ L.push(t.saved(S.rescued.length,S.stat.won));return L}
+function loseTips(){const t=T.ed.tip,L=[];if((S.dr||0)<2)L.push(t.door);if((S.tur||0)<2)L.push(t.tur);if(!S.rooms.hosp)L.push(t.hosp);if(S.happy<40)L.push(t.hap);if(!S.rooms.cctv)L.push(t.cctv);L.push(t.retry);return L.slice(0,4)}
+/* ---------- 엔딩 화면 ---------- */
+function end(win){pplFix();const E=T.end,t=T.ed;
+ const k=win?(S.endk&&ENDS.some(e=>e.k===S.endk&&e.w)?S.endk:endBest()):endLose();if(win&&S.endk!==k){S.endk=k;save()}
+ const ed=ENDS.find(e=>e.k===k),nw=endMark(k),seen=endSeen(),nSeen=ENDS.filter(e=>seen[e.k]).length;
+ M.mode='calm';paper(true);hud(win?E.hudWin(DAYS):E.hudOver);
+ const built=Object.keys(S.rooms).length,saved=S.stat.saved,an=advN(),score=built*100+saved*200+S.stat.won*150+S.hp*5+S.day*30+an*300+S.res.p*3+S.proj.p*5+S.happy*3+allyN()*150+colN()*20+msN()*100+(win?ed.st*250:0);
+ const stars=!win?0:k==='classic'?((built>=11&&saved>=3)||an>=3?2:1):ed.st;
+ if(win)tune([523,659,784,1047,1319,1568]);else beep(160,.5,'sawtooth',.05);
+ const row=(a,b,g)=>`<li><span>${a}</span><b class="${g?'g':''}">${b}</b></li>`;
+ const picks=S.log.filter(l=>T.ev[l.k]).map(l=>`<li><span>DAY ${l.d} · ${T.ev[l.k].h}</span><b>${(T.ev[l.k].o||[])[l.c]||l.c+1}</b></li>`).join('');
+ const cap=S.people[0],after=win?`<section class="after"><h3 class="hw">${t.afterH}</h3><div class="afts"><div class="aft">${`<svg class="por sm" viewBox="-17 -52 34 54" aria-hidden="true">${person('kid',0,0,1,'')}</svg>`}<p><b>${esc(S.name)}</b> ${fmtT(t.cap[k],cap)}</p></div>${S.people.map((p,i)=>i?`<div class="aft">${por(p,'sm')}<p><b>${esc(p.n)}</b> ${epiOf(p,i,k)}</p></div>`:'').join('')}</div><h4>${t.worldH}</h4><ul class="wl">${worldLines(k).map(x=>`<li>${x}</li>`).join('')}</ul></section>`
+  :`<section class="after"><h3 class="hw">${t.tipsH}</h3><ul class="wl">${loseTips().map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
+ scr.innerHTML=`<div class="center endv" style="padding-top:6px">
+ <div class="endart">${endArt(k)}</div>
+ <p class="eno">${t.no(ENDS.indexOf(ed)+1,ENDS.length)}${nw?` <b class="newe">${t.isNew}</b>`:''}</p>
+ <h2 class="ttl" style="font-size:clamp(34px,7vw,56px)">${t.n[k]}</h2>
+ ${win?`<div class="stars">${'★'.repeat(stars)}<span>${'★'.repeat(3-stars)}</span></div>`:''}
+ <p class="sub estory">${fmtT(t.story[k],cap)}</p>
+ ${after}
+ <div class="cert"><h3 class="hw" style="font-size:30px;font-weight:700">${win?E.cert:E.certLose}</h3>
+ <ul class="rep">${row(E.captain(esc(S.name)),E.date(new Date()))}${row(t.endL,t.n[k],1)}${row(E.phase,T.ph.n[phase()],1)}${row(E.rooms,`${built} / 13`,1)}${row(E.adv,`${an} / 5`,1)}${row(E.res,`${S.res.p}%`,1)}${row(E.pur,`${S.proj.p}%`,1)}${row(E.saved,E.people(saved),1)}${row(E.happy,`${S.happy} · ${T.hap.lv[hapLv()]}`,1)}${row(E.allies,E.alliesV(allyN()),1)}${row(E.col,`${colN()} / ${COL.length}`,1)}${row(E.ms,`${msN()} / ${MS.length}`,1)}${row(E.raids,`${S.stat.won} / ${RAIDS.length}`,1)}${row(E.runs,E.runsV(S.stat.runs,S.stat.crates))}${row(E.score,E.pts(score))}</ul>
+ ${picks?`<details class="more" style="text-align:left"><summary>${E.picks(S.log.length)}</summary><ul class="rep">${picks}</ul></details>`:''}</div>
+ <div class="row" style="justify-content:center">${win?`<button class="yel" id="again">${E.again}</button>`:`<button class="red" id="retry">${E.retry}</button>`}<button class="ghost" id="ebk">${t.bookB(nSeen,ENDS.length)}</button><button class="ghost" id="reset">${E.reset}</button></div></div>`;
+ if($('#retry'))$('#retry').onclick=()=>{try{const v=JSON.parse(S.snap);S=migrate(Object.assign(fresh(v.name),v));snap()}catch(e){S=fresh(S.name);snap()}base()};
+ if($('#again'))$('#again').onclick=broadcast;
+ $('#ebk').onclick=()=>endBook(()=>end(win));
+ $('#reset').onclick=()=>{S=fresh(S.name);snap();levelUp(1)};
+ try{window.scrollTo(0,0)}catch(e){}}
+/* ---------- 엔딩 모음: 판이 바뀌어도 남는다 ---------- */
+function endBook(back){const t=T.ed,seen=endSeen(),n=ENDS.filter(e=>seen[e.k]).length;M.mode='calm';paper(true);hud(t.bookH);
+ scr.innerHTML=`<div class="center" style="padding-top:8px"><h2 class="ttl" style="font-size:clamp(30px,6vw,46px)">${t.bookH}</h2><p class="sub">${t.bookP(n,ENDS.length)}</p>
+ <div class="ebk">${ENDS.map((e,i)=>{const s=seen[e.k];return `<div class="ebc ${s?'':'lock'} ${e.w?'':'lose'}"><div class="epa">${endArt(e.k,1)}${s?'':'<i class="q">?</i>'}</div><b>${i+1}. ${s?t.n[e.k]:t.unknown}</b><small>${s?t.got(s.d,esc(s.n||'')):t.hint[e.k]}</small></div>`}).join('')}</div>
+ <div class="row" style="justify-content:center"><button class="yel" id="ebb">${t.back}</button></div></div>`;
+ $('#ebb').onclick=back;try{window.scrollTo(0,0)}catch(e){}}
 function night(){
  if(S.ns)return base();
  if(S.evd!==S.day){S.evd=S.day;S.pe=rollEvent();if(S.pe==='door')S.pg=Math.random()<.68?1:0;save()}
@@ -1402,7 +1504,7 @@ function night(){
  <div class="row"><button class="red" id="nx">${raid?'기지를 지켜라!':'아침 맞이하기'}</button></div>`;
  $('#nx').onclick=()=>raid?defense(RAIDS.indexOf(S.day)+1):morning();
 }
-function morning(){if(S.day>=DAYS){S.won=true;save();return broadcast()}S.day++;S.did=false;S.ns=false;S.rd=false;snap();if(S.day%5===1)return levelUp(lvl());tune([392,523,659]);base()}
+function morning(){if(S.day>=DAYS){return finalPick()}S.day++;S.did=false;S.ns=false;S.rd=false;snap();if(S.day%5===1)return levelUp(lvl());tune([392,523,659]);base()}
 
 /* ---------- 액션 공통 ---------- */
 let G=null;
@@ -1667,33 +1769,33 @@ function broadcast(){
  try{if(!TTS&&!(window.claude&&window.claude.use)&&window.speechSynthesis)TTS={speak:(t,o)=>new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=(o&&o.rate)||1;u.onend=u.onerror=()=>r();speechSynthesis.cancel();speechSynthesis.speak(u)}),stop:()=>{speechSynthesis.cancel();return Promise.resolve()}}}catch(e){}
  scr.innerHTML=`<div class="radio"><svg viewBox="0 0 300 190" role="img" aria-label="낡은 라디오"><path d="M224 44L262 6" stroke="#bfc6cc" stroke-width="5" stroke-linecap="round"/><circle cx="263" cy="5" r="5" fill="#d23b3b"/><rect x="20" y="40" width="260" height="140" rx="18" fill="#3d4b3a" stroke="#1f281d" stroke-width="5"/><rect x="36" y="56" width="120" height="108" rx="10" fill="#222"/><g stroke="#59636c" stroke-width="5" stroke-linecap="round"><path d="M50 74h92M50 90h92M50 106h92M50 122h92M50 138h92M50 154h92"/></g><rect x="172" y="56" width="92" height="40" rx="6" fill="#fdf6c8"/><path d="M180 86h76M190 78v8M206 74v12M222 78v8M238 74v12" stroke="#222" stroke-width="2"/><path id="ndl" d="M214 60v32" stroke="#d23b3b" stroke-width="3"/><circle cx="196" cy="134" r="20" fill="#8d99a6" stroke="#222" stroke-width="4"/><path d="M196 134l10-12" stroke="#222" stroke-width="4" stroke-linecap="round"/><circle cx="244" cy="134" r="12" fill="#8d99a6" stroke="#222" stroke-width="4"/><circle id="led" cx="250" cy="108" r="5" fill="#5a1f1f"/></svg>
  <div class="wave" id="wv">${'<i></i>'.repeat(14)}</div><p class="bc" id="bc">어둠 속에서 라디오 불빛이 깜빡인다. 50일 만에 신호가 잡혔다.</p>
- <div class="row" style="justify-content:center"><button class="yel" id="ron">라디오 켜기</button><button class="ghost" id="roff" hidden>방송 끄기</button><button class="red" id="exit" disabled>문을 열고 밖으로 나가기</button></div></div>`;
+ <div class="row" style="justify-content:center"><button class="yel" id="ron">라디오 켜기</button><button class="ghost" id="roff" hidden>방송 끄기</button><button class="red" id="exit" disabled>${T.ed.exitB[S.endk||endBest()]}</button></div></div>`;
  let timer=null;
  $('#ron').onclick=()=>{clearInterval(timer);$('#wv').classList.add('on');$('#led').setAttribute('fill','#ff4d3d');
   for(let i=0;i<10;i++)setTimeout(()=>beep(rand(300,2400),.05,'sawtooth',.03),i*70);
-  const text=BC.join('\n'),el=$('#bc');let n=0;el.textContent='';
+  const BCX=endBC(),text=BCX.join('\n'),el=$('#bc');let n=0;el.textContent='';
   timer=setInterval(()=>{if(!el.isConnected)return clearInterval(timer);n++;el.textContent=text.slice(0,n);if(n>=text.length){clearInterval(timer);$('#exit').disabled=false;$('#ron').textContent='방송 다시 듣기'}},70);
   if(TTS){const off=$('#roff');off.hidden=false;off.onclick=()=>{try{TTS.stop().catch(()=>{})}catch(e){}off.hidden=true};
-   try{TTS.speak(BC.slice(1).join(' '),{language:'ko',rate:.9}).then(()=>{off.hidden=true},()=>{off.hidden=true})}catch(e){off.hidden=true}}
+   try{TTS.speak(BCX.slice(1).join(' '),{language:'ko',rate:.9}).then(()=>{off.hidden=true},()=>{off.hidden=true})}catch(e){off.hidden=true}}
  };
- $('#exit').onclick=()=>{clearInterval(timer);try{if(TTS)TTS.stop().catch(()=>{})}catch(e){}exitScene()};
+ $('#exit').onclick=()=>{clearInterval(timer);try{if(TTS)TTS.stop().catch(()=>{})}catch(e){}endGo()};
 }
 function exitScene(){
  if(M.gain)M.gain.gain.value=.7;M.mode='calm';
  const g=startGame('둠스데이가 끝났다','50일 만에 문이 열린다.','<button class="ghost" id="skip" style="min-height:40px;font-size:15px;padding:6px 12px">건너뛰기</button>',true);
  const n=Math.min(8,S.people.length);tune([262,330,392]);
  $('#skip').onclick=()=>{g.over=true;end(true)};
- g.update=(g,dt)=>{if(g.t>2.3&&!g.b1){g.b1=1;banner(g,'둠스데이 끝!','50일 만에 보는 하늘');tune([523,659,784,1047,1319])}
+ g.update=(g,dt)=>{if(g.t>2.3&&!g.b1){g.b1=1;banner(g,...(T.ed.ban[S.endk]||T.ed.ban.classic));tune([523,659,784,1047,1319])}
   if(g.t>3&&Math.random()<dt*4)boom(g,rand(60,660),rand(60,220),14,['#ffd84d','#fff','#6fc3ff','#3fbf5f'],160);
   if(g.t>9){g.over=true;end(true)}};
  g.draw=g=>{const c=g.c,t=g.t,o=clamp((t-.6)/1.6,0,1);
-  const sky=c.createLinearGradient(0,0,0,330);sky.addColorStop(0,'#ff9f6b');sky.addColorStop(.6,'#ffd98a');sky.addColorStop(1,'#fff3c9');c.fillStyle=sky;c.fillRect(0,0,W,H);
+  const sky=c.createLinearGradient(0,0,0,330),skc=ESKY[S.endk]||['#ff9f6b','#ffd98a','#fff3c9'];sky.addColorStop(0,skc[0]);sky.addColorStop(.6,skc[1]);sky.addColorStop(1,skc[2]);c.fillStyle=sky;c.fillRect(0,0,W,H);
   const sy=300-clamp((t-1.5)*26,0,150);c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(520,sy,66,0,7);c.fill();c.fillStyle='#fff6c9';c.beginPath();c.arc(520,sy,44,0,7);c.fill();
-  c.fillStyle='#7fae6a';c.beginPath();c.moveTo(0,330);[[120,270],[260,320],[400,260],[560,318],[720,280]].forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(W,H);c.lineTo(0,H);c.fill();
-  c.fillStyle='#5f8f4e';c.fillRect(0,360,W,H-360);
-  for(let i=0;i<26;i++){const x=14+i*28,h=clamp((t-2.6)*9-(i%5)*3,0,16+(i%3)*5);if(h>0){c.strokeStyle='#2f6b2a';c.lineWidth=3;c.beginPath();c.moveTo(x,440+(i%4)*8);c.lineTo(x,440+(i%4)*8-h);c.stroke();c.fillStyle='#57c24a';c.beginPath();c.ellipse(x+5,440+(i%4)*8-h,6,3,-.5,0,7);c.ellipse(x-5,440+(i%4)*8-h+3,6,3,.5,0,7);c.fill()}}
-  for(let i=0;i<n;i++){const x=-30+(t-2.4)*62-i*52,y=392+(i%2)*14,b=Math.abs(Math.sin(t*7+i))*-4;if(x>-60)i===0?c.drawImage(IMG.HAZ,x-28,y-54+b,56,73):c.drawImage(IMG.SURV,x-21,y-50+b,42,70)}
-  drawFx(g);
+  c.fillStyle=S.endk==='cure'?'#8f8a7a':'#7fae6a';c.beginPath();c.moveTo(0,330);[[120,270],[260,320],[400,260],[560,318],[720,280]].forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  c.fillStyle=S.endk==='cure'?'#77725f':'#5f8f4e';c.fillRect(0,360,W,H-360);
+  if(S.endk!=='cure')for(let i=0;i<26;i++){const x=14+i*28,h=clamp((t-2.6)*9-(i%5)*3,0,16+(i%3)*5);if(h>0){c.strokeStyle='#2f6b2a';c.lineWidth=3;c.beginPath();c.moveTo(x,440+(i%4)*8);c.lineTo(x,440+(i%4)*8-h);c.stroke();c.fillStyle='#57c24a';c.beginPath();c.ellipse(x+5,440+(i%4)*8-h,6,3,-.5,0,7);c.ellipse(x-5,440+(i%4)*8-h+3,6,3,.5,0,7);c.fill()}}
+  for(let i=0;i<n;i++){const x=-30+(t-2.4)*62-i*52,y=392+(i%2)*14,b=Math.abs(Math.sin(t*7+i))*-4;if(x>-60)(i===0||S.endk==='cure')?c.drawImage(IMG.HAZ,x-28,y-54+b,56,73):c.drawImage(IMG.SURV,x-21,y-50+b,42,70)}
+  exitExtra(c,t);drawFx(g);
   /* 열리는 기지 문 */
   if(o<1){const half=W/2*(1-o);c.fillStyle='#2b3329';c.fillRect(0,0,half,H);c.fillRect(W-half,0,half,H);c.strokeStyle='#ffd84d';c.lineWidth=6;c.strokeRect(half-3,-6,1,H+12);c.strokeRect(W-half+2,-6,1,H+12);
    c.fillStyle='#59636c';[[.5,120],[.5,360]].forEach(([k,y])=>{c.beginPath();c.arc(half*k,y,16,0,7);c.arc(W-half*k,y,16,0,7);c.fill()});
@@ -2141,6 +2243,54 @@ an_rain:['지상에 비가 오면 어떤 냄새가 날까요?',['흙냄새요.',
 an_kid:['대장님 나이 때 저는 축구를 제일 좋아했어요.',['저도 좋아해요!','그럼 나가면 한 판 해요!'],['저는 그림이 좋아요.','멋져요. 나중에 제 얼굴도 그려 줘요.']],
 an_night:['밤에 발전기 소리를 들으면 이상하게 마음이 놓여요.'],
 an_thanks:['대장님, 저를 받아 주셔서 정말 고마워요. 꼭 갚을게요.',['이미 갚고 있어요.','…그렇게 말해 주니 힘이 나요.'],['식구끼리는 안 갚아도 돼요.','식구… 네, 우리 식구죠.']]});
+const ENDKEY='dday1-ends';
+Object.assign(T,{verName:'Crossroads at Dawn',howEnd:'50일째 아침에는 그동안의 기록에 따라 갈 수 있는 길이 달라져요. 엔딩은 모두 11가지예요.'});
+T.ed={pickHud:'DAY 50 · 마지막 아침',pickH:'마지막 아침의 선택',pickP:'50일째 아침, {cap} 대장 앞에 길이 열렸다. 그동안 고른 선택과 쌓은 기록이 갈 수 있는 길을 정한다. 어디로 갈까?',go:'이 길로 간다',rec:'추천',locked:'아직 조건이 부족해요',
+ n:{dawn:'새벽의 마을',green:'푸른 지상으로',union:'쉘터 연합',east:'동쪽에서 온 불빛',cure:'방호복의 행진',under:'지하 마을',family:'우리 셋이서',classic:'50일의 생존자',fall1:'너무 이른 밤',fall2:'무너진 문',fall3:'새벽 직전'},
+ pick:{dawn:'정화된 땅에 동맹 쉘터들과 함께 새 마을을 세운다.',green:'깨끗해진 지상으로 문을 열고 나간다.',union:'동맹 쉘터들과 손잡고 쉘터 연합을 만든다.',east:'25일에 응답했던 먼 무전을 따라 동쪽 정착지로 간다.',cure:'완성한 치료법을 믿고 방호복을 입은 채 지상을 걷는다.',under:'지하 농장과 함께 이곳에 마을을 짓고 산다.',family:'가족 셋이서 끝까지 버텨 낸 이야기.',classic:'라디오 방송을 믿고 문을 연다.'},
+ req:{pur:v=>`지상 정화 100% (지금 ${v}%)`,ms5:v=>`개인 임무 5개 완료 (지금 ${v}개)`,ally2:v=>`동맹 쉘터 2곳 (지금 ${v}곳)`,hap70:v=>`기지 행복 70 이상 (지금 ${v})`,s25:()=>'25일 장거리 무전에 응답했다',comms:()=>'광역 통신센터 완공',res:v=>`방사능 연구 100% (지금 ${v}%)`,mega:()=>'대형 지하 농장 완공',hap60:v=>`기지 행복 60 이상 (지금 ${v})`,fam:()=>'생존자 없이 가족 셋이서만 버티기'},
+ bc:{dawn:['치지직… 여기는 쉘터 연합 방송입니다.','지상 정화가 끝났다는 소식이 모든 쉘터에 전해졌습니다.','오늘 아침, 새 마을의 첫 문을 함께 엽시다.'],
+  green:['치지직… 여기는 긴급 방송입니다.','지상 방사능 수치가 정상으로 돌아왔습니다.','이제 문을 열고 햇빛 아래로 나와도 됩니다.'],
+  union:['치지직… 여기는 햇살 쉘터입니다.','동맹 쉘터들이 모두 문을 열고 길 위로 나섰습니다.','함께 걸읍시다. 쉘터 연합이 출발합니다.'],
+  east:['치지직… 동쪽 정착지에서 보내는 방송입니다.','25일에 응답해 준 쉘터, 들리나요? 트럭이 데리러 가고 있습니다.','불빛을 따라오세요. 따뜻한 밥이 기다립니다.'],
+  cure:['치지직… 여기는 긴급 방송입니다.','지상은 아직 위험하지만, 치료법이 완성되었습니다.','방호복을 입고 천천히, 함께 나오십시오.'],
+  under:['치지직… 여기는 긴급 방송입니다.','둠스데이는 끝났지만 지상은 아직 거칩니다.','지하에 마을을 일군 분들은 그곳에서 새 삶을 시작하십시오.'],
+  family:['치지직… 여기는 긴급 방송입니다.','둠스데이가 끝났습니다.','가족 곁을 지킨 분들, 정말 잘 버텨 주셨습니다.'],
+  classic:['치지직… 치직… 여기는 긴급 방송입니다.','여러분, 둠스데이가 끝났습니다.','이제 나와도 안전합니다.']},
+ exitB:{dawn:'새 마을의 문을 연다',green:'문을 열고 밖으로 나가기',union:'연합에 합류하러 나가기',east:'불빛을 따라 나가기',cure:'방호복을 입고 나가기',under:'지하 마을로 돌아가기',family:'가족과 아침 먹기',classic:'문을 열고 밖으로 나가기'},
+ ban:{dawn:['새벽의 마을!','모두 함께 맞는 첫 아침'],green:['둠스데이 끝!','50일 만에 보는 파란 하늘'],union:['쉘터 연합 출발!','혼자가 아닌 첫걸음'],east:['동쪽에서 온 불빛!','트럭이 우리를 데리러 왔다'],cure:['방호복의 행진!','치료법을 믿고 한 걸음씩'],under:['지하 마을!','여기가 우리 집'],family:['우리 셋이서!','50일을 함께 버텼다'],classic:['둠스데이 끝!','50일 만에 보는 하늘']},
+ story:{dawn:'{cap} 대장과 벙커 사람들은 깨끗해진 땅 위에 새 마을을 세웠다. 동맹 쉘터들이 집 짓기를 도왔고, 주민들의 작은 소원도 하나씩 이루어졌다. 50일 전 아이가 그린 벙커 설계도는 이제 마을 지도가 되었다.',
+  green:'정화시설이 마지막 밤까지 돌아간 덕분에 지상의 공기가 맑아졌다. 문이 열리자 바람에서 풀 냄새가 났다. 사람들은 한참 동안 하늘만 올려다보았다.',
+  union:'동맹 쉘터들이 하나둘 문을 열고 길 위에서 만났다. 서로 가진 것을 나누며 걷는 긴 행렬이 생겼고, 사람들은 그 행렬을 「쉘터 연합」이라고 불렀다.',
+  east:'25일째 밤, {cap} 대장이 보낸 응답 신호는 동쪽 끝까지 닿아 있었다. 50일째 아침, 헤드라이트를 켠 트럭이 기지 앞에 멈췄다. 동쪽 정착지에서는 학교와 시장이 다시 문을 열고 있었다.',
+  cure:'지상은 아직 회색이었지만, 연구소에서 완성한 치료법이 있었다. 사람들은 방호복을 입고 한 줄로 걸었다. 발밑 잿더미 사이로 작은 새싹 하나가 고개를 내밀고 있었다.',
+  under:'사람들은 지상 대신 지하를 골랐다. 대형 농장의 불빛 아래 식탁이 길게 놓이고, 벙커는 작은 마을이 되었다. 지상이 완전히 깨끗해지는 날까지 이곳이 모두의 집이다.',
+  family:'50일 동안 벙커에는 세 사람뿐이었다. 그래도 매일 저녁 같은 식탁에 앉았고 같은 노래를 불렀다. 둠스데이가 끝난 아침, 셋은 촛불 아래에서 조용히 웃었다.',
+  classic:'라디오가 "이제 나와도 안전합니다"라고 말했다. 50일 만에 문이 열리고, 사람들은 눈부신 햇살 속으로 걸어 나갔다. 아직 할 일은 많지만, 우리는 살아남았다.',
+  fall1:'습격을 막아 내지 못하고 기지 문이 무너졌다. 벙커 생활에 익숙해지기도 전이었다. 처음부터 조금 더 단단히 준비해 보자.',
+  fall2:'버티고 또 버텼지만 끝내 문이 무너졌다. 그래도 벙커 사람들은 마지막까지 서로의 손을 놓지 않았다.',
+  fall3:'새벽이 거의 다 와 있었다. 하늘 끝이 붉어지는 것이 보였지만, 기지는 끝내 버티지 못했다. 정말 조금만 더 남았었다.'},
+ cap:{dawn:'새 마을의 첫 촌장으로 뽑혔다. 아직 어리지만 모두 고개를 끄덕였다.',green:'맨발로 풀밭을 달렸다. 50일 만에 처음으로 마음껏 소리를 질렀다.',union:'연합 행렬 맨 앞에서 지도를 들고 걸었다.',east:'트럭 짐칸에서 동쪽 하늘이 밝아 오는 것을 보다가 잠들었다.',cure:'방호복 헬멧에 직접 그린 벙커 그림을 붙이고 걸었다.',under:'지하 마을의 첫 지도를 그렸다. 50일 전 설계도보다 열 배는 컸다.',family:'엄마 아빠 사이에 앉아 50일 동안의 일을 처음부터 다시 이야기했다.',classic:'대장 일지 마지막 장에 "우리는 살아남았다"라고 크게 적었다.'},
+ ep:{mom:(o,md,h,k)=>{const p=S.people[1];if(!o&&advDone('comms')&&p.ch.mo_grandma&&p.ch.mo_grandma[0]===1)return '통신센터에서 받은 시골 쉘터 목록에서 마침내 외할머니 이름을 찾았다!';
+   return md?(o?'지하 마을에 작은 도서관을 열었다. 첫 책장 맨 위에는 가족 앨범이 꽂혀 있다.':'새 동네에 작은 도서관을 열었다. 첫 책장 맨 위에는 가족 앨범이 꽂혀 있다.'):h>=3?(o?'매일 저녁 모두의 밥을 지었다. 숟가락은 여전히 모자랐다.':'제일 먼저 감나무 묘목을 구해 와 마당에 심었다.'):'가족의 손을 꼭 잡고 끝까지 곁을 지켰다.'},
+  dad:(o,md,h,k,fish)=>md?(o?'하모니카로 지하 마을의 저녁 시간을 알린다. 틀린 음도 이제는 신호처럼 들린다.':'하모니카 소리가 새 동네 첫 축제의 시작 신호가 되었다.'):fish&&!o?'약속대로 강가에서 낚시를 했다. 이번엔 진짜 큰 물고기를 잡았다.':h>=3?(o?'지하 발전소 책임자가 되었다. 농담은 여전히 재미없다.':'농담은 여전히 재미없었지만, 모두 웃었다.'):'발전기를 마지막으로 한 번 더 닦고 문을 나섰다.',
+  ms:{record:['마을의 첫 병원을 열었다. 벽에는 동료들의 의료 기록이 걸려 있다.','지하 마을에 진료소를 열었다. 동료들의 의료 기록이 큰 힘이 되었다.'],tag:['마을 입구 기념비에 동료의 인식표를 걸었다. 이제 모두가 그 이름을 안다.','지하 마을 문 옆에 동료의 인식표를 걸고 매일 인사한다.'],
+   seed:['특별한 씨앗이 지상의 첫 밭을 노랗게 물들였다.','지하 농장에 첫 해바라기가 피었다. 다들 해를 본 것처럼 기뻐했다.'],part:['자동 수리 로봇 깡통이는 마을의 마스코트가 되었다.','깡통이는 오늘도 지하 마을 구석구석을 돌며 무언가를 고친다.']},
+  tomato:'약속대로 햇빛 아래에서 첫 토마토 모종을 심었다. 딸에게 보여 줄 날을 기다리며.',
+  st:{sister:['통신센터 덕분에 여동생을 찾았다. 둘은 한참을 울다가 웃었다.','무전으로 여동생 목소리를 들었다. 곧 지하 마을로 오겠다고 했다.','여동생을 찾는 쪽지를 들고 오늘도 무전기 앞에 앉는다.'],
+   cat:['옛집 앞에서 "나비야!" 부르자, 마른 고양이 한 마리가 천천히 걸어 나왔다.','지하 마을 강아지에게 매일 나비 이야기를 들려준다.','지상에 나가면 나비를 찾겠다며 고양이 사료를 모으고 있다.'],
+   cake:['50일째 밤, 다 같이 생일 노래를 불렀다. 케이크 대신 감자에 초를 꽂았다.','지하 마을 첫 생일 파티의 주인공이 되었다. 촛불이 열 개나 켜졌다.','내년 생일에는 꼭 진짜 케이크를 먹겠다고 다짐했다.'],
+   letter:['부치지 못한 편지를 드디어 친구에게 전했다. 답장은 "나도 미안해"였다.','편지를 지하 마을 우체통 1호에 넣었다. 언젠가 꼭 전해질 것이다.','편지를 아직 주머니에 넣고 다닌다. 마지막 줄만 조금 고쳤다.'],
+   band:['벙커 밴드가 마을 광장에서 첫 공연을 열었다. 냄비 드럼 소리가 하늘까지 울렸다.','벙커 밴드의 첫 공연이 지하 마을을 흔들었다.','냄비 뚜껑 드럼으로 혼자 연습을 계속한다. 박자가 점점 좋아지고 있다.'],
+   travel:['여권을 들고 첫 여행을 떠났다. 목적지는 오로라.','벽에 세계 지도를 붙이고 가고 싶은 곳마다 별을 그렸다.','여권은 아직 가방 속에 있다. 떠날 날을 기다리며.'],
+   grandma:['할머니 된장찌개를 처음으로 끓여 모두에게 나눠 줬다. 다들 두 그릇씩 먹었다.','지하 농장 채소로 할머니 된장찌개를 끓였다. 벙커 최고의 요리가 되었다.','할머니 말씀대로 버텼더니, 정말 봄이 왔다.'],
+   bike:['고친 자전거로 강변을 달렸다. 뒷자리에는 {cap} 대장이 앉았다.','지하 터널에 자전거 길을 만들었다. 출근길이 다시 즐거워졌다.','자전거 바퀴에 바람을 넣어 두었다. 언제든 달릴 수 있게.']},
+  job:{eng:['동네 신호등부터 고치기 시작했다. 첫 초록불이 켜지자 모두 박수를 쳤다.','지하 마을의 전등을 하나씩 늘려 가고 있다.'],farm:['지상의 첫 밭에 감자를 심었다.','지하 농장의 수확을 두 배로 늘렸다.'],doc:['마을 사람들의 건강 기록을 처음부터 다시 쓰기 시작했다.','지하 마을의 작은 진료소를 맡았다.'],guard:['마을 입구를 지키는 첫 경비대장이 되었다.','오늘도 지하 마을 문 앞을 지킨다.'],any:['새 동네에 자기 집을 짓기 시작했다.','지하 마을에 자기 방을 꾸몄다.']}},
+ w:{ref0:'난민 아이들은 새 마을 학교의 첫 학생들이 되었다.',ref1:'식량을 나눠 받은 난민들이 고맙다는 편지를 보내왔다.',ref2:'돌려보낸 난민들을 언젠가 다시 만나면 꼭 사과하고 싶다.',ally:n=>`동맹 쉘터(${n})와는 지금도 매주 무전을 나눈다.`,noHelp:'햇살 쉘터와는 서먹한 채로 헤어졌다.',
+  dog:'{dog}는 마을에서 제일 유명한 개가 되었다.',east:'25일에 응답한 동쪽 정착지와 편지를 주고받기 시작했다.',cure:'연구소의 치료법은 다른 쉘터에도 나눠졌다.',farm:'지하 농장의 감자는 이웃 쉘터 식탁에도 올랐다.',saved:(n,w)=>n?`함께 구한 사람 ${n}명, 막아 낸 습격 ${w}번.`:`막아 낸 습격 ${w}번.`},
+ tip:{door:'강화에서 문 보강을 해 두면 습격을 훨씬 잘 버텨요.',tur:'포탑이 있으면 돌연변이를 자동으로 쏴 줘요.',hosp:'병원 방을 지으면 밤마다 체력이 더 회복돼요.',hap:'기지 행복이 낮으면 체력이 줄어요. 주민과 이야기하고 쉬어 보세요.',cctv:'CCTV실을 지으면 습격 날짜를 미리 알 수 있어요.',retry:'「다시 하기」를 누르면 이날 아침부터 다시 할 수 있어요.'},
+ hint:{dawn:'지상 정화, 개인 임무 5개, 동맹 2곳, 행복 70을 모두 이루면…',green:'정화시설로 지상 정화를 100%까지.',union:'두 쉘터와 동맹을 맺어 보세요.',east:'25일의 먼 무전에 응답하고 통신센터를 지어요.',cure:'방사능 연구를 끝까지 마쳐 보세요.',under:'대형 지하 농장을 짓고 기지를 행복하게.',family:'아무도 받아들이지 않고 가족 셋이서만 50일을.',classic:'그냥 50일을 버텨 내면 돼요.',fall1:'15일이 되기 전에 기지가 무너지면…',fall2:'15일에서 34일 사이에 기지가 무너지면…',fall3:'35일이 지난 뒤 기지가 무너지면…'},
+ no:(i,n)=>`ENDING ${i} / ${n}`,isNew:'새 엔딩!',afterH:'그 후의 이야기',worldH:'그리고 세상은',tipsH:'다음엔 이렇게 해 봐요',endL:'엔딩',bookB:(n,m)=>`엔딩 모음 ${n}/${m}`,bookH:'엔딩 모음',bookP:(n,m)=>`지금까지 찾은 엔딩 ${n}개 / 모두 ${m}개. 처음부터 다시 해도 기록은 남아요.`,unknown:'???',got:(d,n)=>`${d} · ${n} 대장`,back:'돌아가기',sign:'지하 마을'};
 
 title();
 }
